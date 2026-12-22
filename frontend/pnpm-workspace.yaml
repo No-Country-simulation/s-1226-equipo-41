@@ -1,0 +1,20 @@
+packages:
+  - '.'
+
+saveExact: true
+
+allowBuilds:
+  '@parcel/watcher': false
+  esbuild: false
+  lmdb: false
+  msgpackr-extract: false
+
+minimumReleaseAgeExclude:
+  - '@angular-eslint/builder@22.9.0'
+  - '@angular-eslint/bundled-angular-compiler@22.9.0'
+  - '@angular-eslint/eslint-plugin-template@22.9.0'
+  - '@angular-eslint/eslint-plugin@22.9.0'
+  - '@angular-eslint/schematics@22.9.0'
+  - '@angular-eslint/template-parser@22.9.0'
+  - '@angular-eslint/utils@22.9.0'
+  - angular-eslint@22.9.0
