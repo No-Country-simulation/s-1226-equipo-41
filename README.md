@@ -35,7 +35,7 @@ meetflow/
 │  └─ docker-compose.prod.yml    # Orquestación de servicios en producción
 ├─ docs/                         # Contexto, arquitectura, estados y ADRs
 │  └─ adr/                       # Registro de decisiones de arquitectura
-├─ .github/                      # Plantillas de PR e issues
+├─ .github/                      # Plantillas de PR e issues, y CI con GitHub Actions
 ├─ .editorconfig                 # Estilo de edición común
 └─ .gitignore                    # Exclusiones comunes (back y front tendrán las suyas)
 ```
