@@ -7,12 +7,13 @@ Audio, video, pantalla compartida, chat y reconexión sin perder rol ni contexto
 
 ## Estructura del repositorio
 
-Estructura planificada del monorepo. Por ahora existen `docs/` y `.github/`, y `backend/`, `frontend/` e `infra/` como carpetas vacías; su contenido se agrega en commits siguientes.
+Estructura planificada del monorepo. Por ahora existen `docs/`, `.github/` y el proyecto base de `backend/`; `frontend/` e `infra/` son carpetas vacías cuyo contenido se agrega en commits siguientes.
 
 ```
 meetflow/
 ├─ backend/                      # API en Spring Boot: monolito modular por features
-│  └─ src/main/java/.../
+│  ├─ .env.example               # Variables de entorno de ejemplo (se copia a .env)
+│  └─ src/main/java/com/meetflow/
 │     ├─ meeting/                # Ciclo de vida de la reunión (máquina de estados)
 │     ├─ lobby/                  # Solicitudes de ingreso y aprobación/rechazo
 │     ├─ participant/            # Participantes, roles y estado de conexión
@@ -36,7 +37,6 @@ meetflow/
 │  └─ adr/                       # Registro de decisiones de arquitectura
 ├─ .github/                      # Plantillas de PR e issues
 ├─ .editorconfig                 # Estilo de edición común
-├─ .env.example                  # Variables de entorno de ejemplo
 └─ .gitignore                    # Exclusiones comunes (back y front tendrán las suyas)
 ```
 

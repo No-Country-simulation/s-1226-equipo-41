@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: meetflow
+  config:
+    # Real environment variables take precedence over .env
+    import: optional:file:.env[.properties]
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+livekit:
+  url: ${LIVEKIT_URL}
+  api-key: ${LIVEKIT_API_KEY}
+  api-secret: ${LIVEKIT_API_SECRET}
+
+meetflow:
+  jwt-secret: ${JWT_SECRET}
+  frontend-url: ${FRONTEND_URL}
