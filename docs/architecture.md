@@ -34,6 +34,16 @@ flowchart LR
 - El backend decide **quién** puede entrar; LiveKit solo transporta medios. Un participante recibe su token de LiveKit únicamente después de ser aprobado.
 - Los **webhooks de LiveKit son la fuente de verdad** del estado de conexión (conectado, reconectando, salió). El frontend no informa su propio estado de conexión al backend.
 - El estado de reunión y participante se modela como **máquina de estados** en el dominio (ver [states.md](states.md)).
+- El **estado de micrófono, cámara y pantalla compartida** de cada participante lo da `livekit-client` (eventos de pistas silenciadas o publicadas); no pasa por el backend.
+
+### Identidad y acceso
+
+Detalle en [ADR 004](adr/004-authentication.md).
+
+- **Usuarios con cuenta** (anfitriones y participantes que quieran historial): email y contraseña con BCrypt; el backend emite un JWT al iniciar sesión.
+- **Invitados:** al pedir ingreso reciben un JWT limitado a esa reunión, con el id de participante como sujeto.
+- Cada reunión tiene un **código corto** (por ejemplo, `a1b2c3`) que forma el enlace `/m/{código}` y también se puede ingresar a mano.
+- La identidad en LiveKit es el id de participante, así una reconexión se reconoce como la misma persona.
 
 ## Backend
 
@@ -48,7 +58,7 @@ Monolito modular organizado por features (package by feature). Cada módulo tien
 
 ```
 backend/src/main/java/com/meetflow/
-├─ meeting/         # Reuniones y su ciclo de vida
+├─ meeting/         # Reuniones, agenda, código de sala y ciclo de vida
 │  ├─ api/
 │  ├─ application/
 │  ├─ domain/
@@ -57,7 +67,7 @@ backend/src/main/java/com/meetflow/
 ├─ participant/     # Participantes, roles y estado de conexión
 ├─ chat/            # Mensajes de chat
 ├─ history/         # Historial de reuniones
-├─ auth/            # Autenticación y emisión de JWT
+├─ auth/            # Cuentas, invitados y emisión de JWT
 ├─ realtime/        # Configuración STOMP y publicación de eventos a clientes
 ├─ livekit/         # Implementación de MediaServerGateway y recepción de webhooks
 └─ shared/          # Tipos y utilidades transversales
@@ -82,15 +92,26 @@ frontend/src/app/
 │  ├─ media/        # Envoltura de livekit-client
 │  └─ api/          # Clientes HTTP del backend
 ├─ features/
-│  ├─ meetings/     # Crear reunión, compartir enlace, historial
-│  ├─ lobby/        # Sala de espera (participante) y solicitudes (anfitrión)
-│  └─ room/         # Reunión en curso: video, controles, chat, pantalla
+│  ├─ account/      # Registro e inicio de sesión
+│  ├─ meetings/     # Agenda, crear o programar reunión, unirse con código, historial
+│  ├─ lobby/        # Pre-join (cámara y micrófono), sala de espera y solicitudes del anfitrión
+│  └─ room/         # Reunión en curso: video, controles, chat, pantalla, reconexión
 └─ shared/          # Componentes, pipes y utilidades reutilizables
 ```
 
 - **Estado de la sala:** un `RoomStore` basado en Signals (sin NgRx) concentra participantes, estado de conexión, chat y pistas de medios.
 - **Componentes:** contenedores (inyectan el store y servicios) y presentacionales (solo `input()` / `output()`).
 - **Standalone components** en todo el proyecto; sin `NgModule`.
+
+## Diseño de la interfaz
+
+El diseño está en Figma: [MeetFlow — UI](https://www.figma.com/design/WaqOuWiiXK1E6uvhZPqLhk). La página **MeetFlow** tiene las pantallas por flujo (cuenta, inicio, antes de entrar, reunión, reunión finalizada, historial), en escritorio (1440 px) y en celular (390 px). La página **Components** tiene los componentes y las variables.
+
+- **Estilo shadcn:** paleta neutra (zinc), acento azul, radios de 4, 6 y 8 px, controles de 32 px, tipografía Inter e íconos Lucide.
+- **Tokens:** las variables de Figma usan los nombres semánticos de shadcn (`color/background`, `color/foreground`, `color/muted`, `color/border`, `color/primary`, `color/destructive`…), más `room/*` para la sala, que es oscura, y `avatar/*` para los colores de avatar. Se trasladan al tema de Tailwind en `frontend/src/styles.css` con los mismos nombres.
+- **Componentes reutilizables:** Button, Icon button, Input field, Badge, Avatar (iniciales sobre un color), Nav item, Sidebar, Agenda item, Control button y Video tile. Cada uno se corresponde con un componente de `shared/` en Angular.
+- **Navegación:** barra lateral en escritorio; en celular, barra superior y pestañas abajo.
+- **Video:** sin imágenes de cámara de ejemplo. Con la cámara apagada se muestra un círculo de color con las dos iniciales.
 
 ## Canales STOMP
 

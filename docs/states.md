@@ -22,6 +22,11 @@ stateDiagram-v2
 
 Al pasar a `ENDED` la reunión queda registrada en el historial.
 
+Notas:
+
+- Toda reunión nace en `SCHEDULED`, con o sin fecha programada. "Empezar ahora" solo significa que el anfitrión la abre enseguida; "Programar" la deja en la agenda hasta que el anfitrión la inicia.
+- Solo se aceptan solicitudes de ingreso en `WAITING` y `LIVE`. Si alguien abre el enlace en `SCHEDULED`, ve que la reunión todavía no empezó; en `ENDED`, que ya finalizó.
+
 ## Participante
 
 ```mermaid
@@ -51,5 +56,8 @@ stateDiagram-v2
 
 Notas:
 
+- El anfitrión no pasa por la sala de espera: entra con rol `HOST` directamente en `APPROVED`.
+- Un participante puede tener cuenta o ser invitado (ver [ADR 004](adr/004-authentication.md)); las transiciones son las mismas. Su identidad es el id de participante, no el nombre.
+- Para el historial se guardan la hora de ingreso y de salida de cada participante. Las solicitudes en `REJECTED` también se conservan: el detalle de la reunión muestra quién fue rechazado.
 - Los cortes breves los resuelve `livekit-client` por su cuenta sin que LiveKit emita `participant_left`; en ese caso el participante sigue en `CONNECTED`.
 - La duración del período de gracia y el mapeo exacto de motivos de desconexión de LiveKit se definirán al implementar el módulo `participant`.

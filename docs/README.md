@@ -1,7 +1,7 @@
 # Documentación de MeetFlow
 
 - [Contexto del reto](context.md): problema de negocio, flujo esperado y criterio de éxito.
-- [Arquitectura](architecture.md): backend, frontend, diagrama de componentes y canales STOMP.
+- [Arquitectura](architecture.md): backend, frontend, identidad y acceso, diseño de la interfaz y canales STOMP.
 - [Máquinas de estado](states.md): estados de reunión y participante, y sus transiciones.
 
 ## Decisiones de arquitectura (ADRs)
@@ -10,3 +10,4 @@
 - [001 — Estructura del monorepo](adr/001-monorepo-structure.md)
 - [002 — Stack Java + Angular + LiveKit](adr/002-java-angular-livekit-stack.md)
 - [003 — Arquitectura por features](adr/003-feature-based-architecture.md)
+- [004 — Cuentas para anfitriones e ingreso como invitado](adr/004-authentication.md)

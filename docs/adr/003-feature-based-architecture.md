@@ -11,7 +11,7 @@ El backend cubre varias áreas con reglas propias (reuniones, sala de espera, pa
 
 **Monolito modular organizado por features.** Un único deployable de Spring Boot con módulos `meeting`, `lobby`, `participant`, `chat`, `history`, `auth`, `realtime`, `livekit` y `shared`. Cada módulo tiene las capas `api/`, `application/`, `domain/` e `infra/`. Los módulos se comunican por eventos de Spring y LiveKit queda detrás de `MediaServerGateway`.
 
-En el frontend se aplica la misma idea: `core/`, `features/` (`meetings`, `lobby`, `room`) y `shared/`.
+En el frontend se aplica la misma idea: `core/`, `features/` (`account`, `meetings`, `lobby`, `room`) y `shared/`.
 
 ## Alternativas consideradas
 

@@ -1,7 +1,7 @@
 # MeetFlow
 
 Plataforma de videoreuniones en tiempo real con sala de espera controlada por el anfitrión.
-Audio, video, pantalla compartida, chat y reconexión sin perder rol ni contexto, con historial de reuniones.
+Agenda de reuniones, ingreso por enlace o código (con cuenta o como invitado), audio, video, pantalla compartida, chat y reconexión sin perder rol ni contexto, con historial de reuniones.
 
 > **Estado:** 🚧 en construcción
 
@@ -19,14 +19,14 @@ meetflow/
 │     ├─ participant/            # Participantes, roles y estado de conexión
 │     ├─ chat/                   # Mensajes de chat de la reunión
 │     ├─ history/                # Historial de reuniones finalizadas
-│     ├─ auth/                   # Autenticación con JWT
+│     ├─ auth/                   # Cuentas, invitados y JWT
 │     ├─ realtime/               # WebSocket/STOMP: publicación de eventos a clientes
 │     ├─ livekit/                # Integración con LiveKit (tokens y webhooks)
 │     └─ shared/                 # Utilidades y tipos transversales
 ├─ frontend/                     # App Angular (standalone + Signals)
 │  └─ src/app/
 │     ├─ core/                   # auth, realtime, media, api
-│     ├─ features/               # meetings, lobby, room
+│     ├─ features/               # account, meetings, lobby, room
 │     └─ shared/                 # Componentes y utilidades reutilizables
 ├─ infra/                        # Despliegue en la VM
 │  ├─ livekit/                   # Configuración de LiveKit Server (SFU + TURN)
@@ -65,6 +65,7 @@ Se completará cuando existan backend y frontend.
 - [ADR 001 — Estructura del monorepo](docs/adr/001-monorepo-structure.md)
 - [ADR 002 — Stack Java + Angular + LiveKit](docs/adr/002-java-angular-livekit-stack.md)
 - [ADR 003 — Arquitectura por features](docs/adr/003-feature-based-architecture.md)
+- [ADR 004 — Cuentas para anfitriones e ingreso como invitado](docs/adr/004-authentication.md)
 
 Más documentación en [docs/](docs/README.md).
 
@@ -72,7 +73,7 @@ Más documentación en [docs/](docs/README.md).
 
 - **Commits:** [Conventional Commits](https://www.conventionalcommits.org/es/) (`feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:`…), en inglés.
 - **Ramas:** `feat/*`, `fix/*`, `docs/*`.
-- **`main` protegida:** a partir del commit 4, todo cambio entra por Pull Request.
+- **Pull Requests hacia `main`:** cada cambio se trabaja en su rama y entra por PR. `main` todavía no tiene reglas de protección, así que esto depende del equipo.
 
 ### Nombres de archivos y código
 

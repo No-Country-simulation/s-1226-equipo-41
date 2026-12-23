@@ -9,7 +9,7 @@ import simpleImportSort from 'eslint-plugin-simple-import-sort';
 import tseslint from 'typescript-eslint';
 
 // Each new folder under features/ must be added here so it stays isolated from the others.
-const features = ['meetings', 'lobby', 'room'];
+const features = ['account', 'meetings', 'lobby', 'room'];
 
 const boundaryZones = [
 	{
