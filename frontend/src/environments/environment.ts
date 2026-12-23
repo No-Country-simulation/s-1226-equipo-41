@@ -1,4 +1,3 @@
 export const environment = {
-	// TODO: set the production API domain when infra/ (Caddy) is configured
-	apiUrl: ''
+	apiUrl: 'https://163-176-62-170.sslip.io'
 };

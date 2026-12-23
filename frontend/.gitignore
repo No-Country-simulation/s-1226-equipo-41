@@ -4,3 +4,4 @@
 /.angular/cache
 /coverage
 __screenshots__/
+.vercel

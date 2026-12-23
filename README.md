@@ -7,7 +7,7 @@ Audio, video, pantalla compartida, chat y reconexión sin perder rol ni contexto
 
 ## Estructura del repositorio
 
-Estructura planificada del monorepo. Por ahora existen `docs/`, `.github/` y los proyectos base de `backend/` y `frontend/`; `infra/` es una carpeta vacía cuyo contenido se agrega en un commit siguiente.
+Estructura del monorepo.
 
 ```
 meetflow/
