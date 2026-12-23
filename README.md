@@ -66,6 +66,7 @@ Se completará cuando existan backend y frontend.
 - [ADR 002 — Stack Java + Angular + LiveKit](docs/adr/002-java-angular-livekit-stack.md)
 - [ADR 003 — Arquitectura por features](docs/adr/003-feature-based-architecture.md)
 - [ADR 004 — Cuentas para anfitriones e ingreso como invitado](docs/adr/004-authentication.md)
+- [ADR 005 — Componentes de interfaz propios con Tailwind y Angular CDK](docs/adr/005-ui-components.md)
 
 Más documentación en [docs/](docs/README.md).
 

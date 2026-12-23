@@ -107,7 +107,7 @@ frontend/src/app/
 
 El diseño está en Figma: [MeetFlow — UI](https://www.figma.com/design/WaqOuWiiXK1E6uvhZPqLhk). La página **MeetFlow** tiene las pantallas por flujo (cuenta, inicio, antes de entrar, reunión, reunión finalizada, historial), en escritorio (1440 px) y en celular (390 px). La página **Components** tiene los componentes y las variables.
 
-- **Estilo shadcn:** paleta neutra (zinc), acento azul, radios de 4, 6 y 8 px, controles de 32 px, tipografía Inter e íconos Lucide.
+- **Estilo shadcn:** paleta neutra (zinc), acento azul, radios de 4, 6 y 8 px, controles de 32 px, tipografía Inter e íconos Lucide (`@lucide/angular`).
 - **Tokens:** las variables de Figma usan los nombres semánticos de shadcn (`color/background`, `color/foreground`, `color/muted`, `color/border`, `color/primary`, `color/destructive`…), más `room/*` para la sala, que es oscura, y `avatar/*` para los colores de avatar. Se trasladan al tema de Tailwind en `frontend/src/styles.css` con los mismos nombres.
 - **Componentes reutilizables:** Button, Icon button, Input field, Badge, Avatar (iniciales sobre un color), Nav item, Sidebar, Agenda item, Control button y Video tile. Cada uno se corresponde con un componente de `shared/` en Angular.
 - **Navegación:** barra lateral en escritorio; en celular, barra superior y pestañas abajo.

@@ -11,3 +11,4 @@
 - [002 — Stack Java + Angular + LiveKit](adr/002-java-angular-livekit-stack.md)
 - [003 — Arquitectura por features](adr/003-feature-based-architecture.md)
 - [004 — Cuentas para anfitriones e ingreso como invitado](adr/004-authentication.md)
+- [005 — Componentes de interfaz propios con Tailwind y Angular CDK](adr/005-ui-components.md)
