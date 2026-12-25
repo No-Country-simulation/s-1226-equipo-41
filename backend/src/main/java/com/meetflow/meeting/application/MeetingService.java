@@ -38,6 +38,21 @@ public class MeetingService {
 		return meetings.findByCode(MeetingCode.normalize(code)).orElseThrow(MeetingNotFoundException::new);
 	}
 
+	@Transactional(readOnly = true)
+	public Meeting find(UUID meetingId) {
+		return meetings.findById(meetingId).orElseThrow(MeetingNotFoundException::new);
+	}
+
+	/** Finds a meeting that only its host can manage. */
+	@Transactional(readOnly = true)
+	public Meeting findHosted(UUID meetingId, UUID userId) {
+		Meeting meeting = find(meetingId);
+		if (!meeting.isHostedBy(userId)) {
+			throw new NotMeetingHostException();
+		}
+		return meeting;
+	}
+
 	public Meeting edit(UUID meetingId, UUID userId, String title, Instant scheduledAt) {
 		return asHost(meetingId, userId, meeting -> meeting.edit(title, scheduledAt, Instant.now()));
 	}
@@ -55,10 +70,7 @@ public class MeetingService {
 	}
 
 	private Meeting asHost(UUID meetingId, UUID userId, Consumer<Meeting> action) {
-		Meeting meeting = meetings.findById(meetingId).orElseThrow(MeetingNotFoundException::new);
-		if (!meeting.isHostedBy(userId)) {
-			throw new NotMeetingHostException();
-		}
+		Meeting meeting = findHosted(meetingId, userId);
 		action.accept(meeting);
 		return meeting;
 	}
