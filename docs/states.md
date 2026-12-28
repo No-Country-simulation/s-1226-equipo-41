@@ -10,7 +10,10 @@ stateDiagram-v2
     SCHEDULED --> WAITING: el anfitrión abre la sala
     WAITING --> LIVE: el anfitrión se conecta a la sala de medios
     LIVE --> ENDED: el anfitrión finaliza o la sala queda vacía
+    SCHEDULED --> CANCELLED: el anfitrión cancela
+    WAITING --> CANCELLED: el anfitrión cancela
     ENDED --> [*]
+    CANCELLED --> [*]
 ```
 
 | Transición | Evento | Origen |
@@ -19,13 +22,17 @@ stateDiagram-v2
 | `WAITING → LIVE` | `participant_joined` del anfitrión en la sala de LiveKit. | Webhook de LiveKit |
 | `LIVE → ENDED` | El anfitrión finaliza la reunión. | Host |
 | `LIVE → ENDED` | `room_finished`: la sala quedó vacía y venció el tiempo de espera de LiveKit. | Webhook de LiveKit / timeout |
+| `SCHEDULED → CANCELLED` | El anfitrión cancela la reunión. | Host |
+| `WAITING → CANCELLED` | El anfitrión cancela con la sala abierta, antes de que la reunión esté en curso. | Host |
 
 Al pasar a `ENDED` la reunión queda registrada en el historial.
 
 Notas:
 
 - Toda reunión nace en `SCHEDULED`, con o sin fecha programada. "Empezar ahora" solo significa que el anfitrión la abre enseguida; "Programar" la deja en la agenda hasta que el anfitrión la inicia.
-- Solo se aceptan solicitudes de ingreso en `WAITING` y `LIVE`. Si alguien abre el enlace en `SCHEDULED`, ve que la reunión todavía no empezó; en `ENDED`, que ya finalizó.
+- Solo se aceptan solicitudes de ingreso en `WAITING` y `LIVE`. Si alguien abre el enlace en `SCHEDULED`, ve que la reunión todavía no empezó; en `ENDED`, que ya finalizó; en `CANCELLED`, que se canceló.
+- El título y la fecha solo se editan en `SCHEDULED`.
+- Una reunión en `LIVE` no se cancela: se finaliza.
 
 ## Participante
 

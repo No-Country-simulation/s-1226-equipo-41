@@ -41,6 +41,7 @@ class SecurityConfig {
 			.authorizeHttpRequests(requests -> requests
 				.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
 				.requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
+				.requestMatchers(HttpMethod.GET, "/api/meetings/by-code/*").permitAll()
 				.requestMatchers("/actuator/health").permitAll()
 				// Endpoints open to guests must be listed explicitly above
 				.anyRequest().hasAuthority("SCOPE_" + JwtTokenIssuer.USER_SCOPE))

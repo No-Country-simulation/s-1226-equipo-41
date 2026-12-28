@@ -119,7 +119,7 @@ Prefijos: `/topic` para difusión a todos los suscriptores de una reunión, `/us
 
 | Canal | Dirección | Uso |
 |-------|-----------|-----|
-| `/topic/meetings/{id}/state` | servidor → clientes | Cambios de estado de la reunión (`WAITING`, `LIVE`, `ENDED`). |
+| `/topic/meetings/{id}/state` | servidor → clientes | Cambios de estado de la reunión (`WAITING`, `LIVE`, `ENDED`, `CANCELLED`). |
 | `/topic/meetings/{id}/participants` | servidor → clientes | Altas, bajas y cambios de estado de conexión de participantes. |
 | `/topic/meetings/{id}/chat` | servidor → clientes | Mensajes de chat de la reunión. |
 | `/user/queue/lobby` | servidor → participante | Resultado de su solicitud de ingreso (aprobado / rechazado). |
