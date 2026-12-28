@@ -20,4 +20,6 @@ livekit:
 
 meetflow:
   jwt-secret: ${JWT_SECRET}
+  # There is no refresh token: when it expires, the user logs in again
+  jwt-ttl: 12h
   frontend-url: ${FRONTEND_URL}
