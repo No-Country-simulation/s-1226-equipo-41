@@ -91,6 +91,11 @@ public class Meeting {
 		this.status = MeetingStatus.CANCELLED;
 	}
 
+	/** People only enter, or ask to enter, while the room is open. */
+	public void requireOpenRoom() {
+		require(status == MeetingStatus.WAITING || status == MeetingStatus.LIVE, "joined");
+	}
+
 	public boolean isHostedBy(UUID userId) {
 		return hostId.equals(userId);
 	}

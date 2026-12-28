@@ -64,6 +64,9 @@ stateDiagram-v2
 Notas:
 
 - El anfitrión no pasa por la sala de espera: entra con rol `HOST` directamente en `APPROVED`.
+- Pedir ingreso otra vez con un lugar activo (cualquier estado menos `REJECTED` y `LEFT`) devuelve el mismo participante: recargar la página no duplica la solicitud.
+- Después de `REJECTED` o `LEFT` se puede volver a pedir ingreso. Es un participante nuevo, así el historial conserva cada intento.
+- Las solicitudes se aprueban o rechazan solo con la sala abierta (`WAITING` o `LIVE`).
 - Un participante puede tener cuenta o ser invitado (ver [ADR 004](adr/004-authentication.md)); las transiciones son las mismas. Su identidad es el id de participante, no el nombre.
 - Para el historial se guardan la hora de ingreso y de salida de cada participante. Las solicitudes en `REJECTED` también se conservan: el detalle de la reunión muestra quién fue rechazado.
 - Los cortes breves los resuelve `livekit-client` por su cuenta sin que LiveKit emita `participant_left`; en ese caso el participante sigue en `CONNECTED`.

@@ -42,6 +42,7 @@ Detalle en [ADR 004](adr/004-authentication.md).
 
 - **Usuarios con cuenta** (anfitriones y participantes que quieran historial): email y contraseña con BCrypt; el backend emite un JWT al iniciar sesión.
 - **Invitados:** al pedir ingreso reciben un JWT limitado a esa reunión, con el id de participante como sujeto.
+- El claim `scope` del JWT distingue los dos casos: `user` o `guest`. Los endpoints exigen `user` salvo los que se abren a invitados en `SecurityConfig`.
 - Cada reunión tiene un **código corto** (por ejemplo, `a1b2c3`) que forma el enlace `/m/{código}` y también se puede ingresar a mano.
 - La identidad en LiveKit es el id de participante, así una reconexión se reconoce como la misma persona.
 

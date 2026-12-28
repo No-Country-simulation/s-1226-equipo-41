@@ -2,8 +2,10 @@ package com.meetflow.auth.infra;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.UUID;
 
 import com.meetflow.auth.application.AccessToken;
+import com.meetflow.auth.application.Caller;
 import com.meetflow.auth.application.TokenIssuer;
 import com.meetflow.auth.domain.User;
 import com.meetflow.shared.config.MeetFlowProperties;
@@ -18,9 +20,6 @@ import org.springframework.stereotype.Component;
 @Component
 class JwtTokenIssuer implements TokenIssuer {
 
-	/** Separates account tokens from the guest tokens described in ADR 004. */
-	static final String USER_SCOPE = "user";
-
 	private final JwtEncoder encoder;
 	private final MeetFlowProperties properties;
 
@@ -31,14 +30,23 @@ class JwtTokenIssuer implements TokenIssuer {
 
 	@Override
 	public AccessToken issueFor(User user) {
+		return issue(user.getId(), Caller.USER_SCOPE);
+	}
+
+	@Override
+	public AccessToken issueForGuest(UUID participantId) {
+		return issue(participantId, Caller.GUEST_SCOPE);
+	}
+
+	private AccessToken issue(UUID subject, String scope) {
 		// JWT dates have second precision
 		Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
 		Instant expiresAt = now.plus(properties.jwtTtl());
 		JwtClaimsSet claims = JwtClaimsSet.builder()
-			.subject(user.getId().toString())
+			.subject(subject.toString())
 			.issuedAt(now)
 			.expiresAt(expiresAt)
-			.claim("scope", USER_SCOPE)
+			.claim("scope", scope)
 			.build();
 		JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
 		String value = encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
