@@ -5,5 +5,9 @@ rtc:
   port_range_start: 50000
   port_range_end: 60000
   use_external_ip: true
+# The key that signs the webhooks comes from LIVEKIT_WEBHOOK_API_KEY
+webhook:
+  urls:
+    - http://127.0.0.1:8080/api/livekit/webhook
 logging:
   level: info

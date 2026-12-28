@@ -43,6 +43,15 @@ public class Participant {
 	@Column(nullable = false, updatable = false)
 	private Instant requestedAt;
 
+	/** First time in the room; reconnecting does not change it. */
+	private Instant joinedAt;
+
+	private Instant leftAt;
+
+	private Instant disconnectedAt;
+
+	private String mediaSessionId;
+
 	/** Stops an approval and a rejection made at the same time from both succeeding. */
 	@Version
 	private Long version;
@@ -83,6 +92,55 @@ public class Participant {
 		this.status = ParticipantStatus.REJECTED;
 	}
 
+	public void connect(String sessionId, Instant at) {
+		requireAdmitted();
+		this.status = ParticipantStatus.CONNECTED;
+		this.mediaSessionId = sessionId;
+		this.disconnectedAt = null;
+		if (joinedAt == null) {
+			this.joinedAt = at;
+		}
+	}
+
+	/** Ignores sessions already replaced by a newer one, for example after opening the meeting in another tab. */
+	public void disconnect(String sessionId, boolean lostConnection, Instant at) {
+		if (status != ParticipantStatus.CONNECTED || !hasMediaSession(sessionId)) {
+			return;
+		}
+		if (lostConnection) {
+			this.status = ParticipantStatus.RECONNECTING;
+			this.disconnectedAt = at;
+		}
+		else {
+			leave(at);
+		}
+	}
+
+	/** Someone who was reconnecting left when the connection was lost, not when the wait was over. */
+	public void leave(Instant at) {
+		if (status != ParticipantStatus.CONNECTED && status != ParticipantStatus.RECONNECTING) {
+			throw new InvalidParticipantStateException(status, "taken out of the room");
+		}
+		this.leftAt = (disconnectedAt != null) ? disconnectedAt : at;
+		this.disconnectedAt = null;
+		this.status = ParticipantStatus.LEFT;
+	}
+
+	public void requireAdmitted() {
+		if (!isAdmitted()) {
+			throw new InvalidParticipantStateException(status, "connected");
+		}
+	}
+
+	/** Whether the participant can be in the room. */
+	public boolean isAdmitted() {
+		return isActive() && status != ParticipantStatus.REQUESTED;
+	}
+
+	public boolean hasMediaSession(String sessionId) {
+		return sessionId.equals(mediaSessionId);
+	}
+
 	public boolean belongsTo(UUID meetingId) {
 		return this.meetingId.equals(meetingId);
 	}
@@ -120,6 +178,14 @@ public class Participant {
 
 	public Instant getRequestedAt() {
 		return requestedAt;
+	}
+
+	public Instant getJoinedAt() {
+		return joinedAt;
+	}
+
+	public Instant getLeftAt() {
+		return leftAt;
 	}
 
 }

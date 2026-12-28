@@ -52,14 +52,14 @@ stateDiagram-v2
 
 | Transición | Evento | Origen |
 |------------|--------|--------|
-| `REQUESTED → APPROVED` | El anfitrión aprueba la solicitud; el participante recibe su token de LiveKit por `/user/queue/lobby`. | Host |
+| `REQUESTED → APPROVED` | El anfitrión aprueba la solicitud; desde ese momento el participante puede pedir su token de LiveKit. | Host |
 | `REQUESTED → REJECTED` | El anfitrión rechaza la solicitud. | Host |
 | `APPROVED → CONNECTED` | `participant_joined` con la identidad del participante. | Webhook de LiveKit |
 | `CONNECTED → RECONNECTING` | `participant_left` con un motivo de desconexión no voluntario (caída de red). | Webhook de LiveKit |
 | `RECONNECTING → CONNECTED` | `participant_joined` con la misma identidad dentro del período de gracia. Conserva rol y contexto. | Webhook de LiveKit |
 | `CONNECTED → LEFT` | El participante sale de la reunión (`participant_left` con motivo voluntario). | Participante |
 | `CONNECTED → LEFT` | La reunión pasa a `ENDED`. | Host |
-| `RECONNECTING → LEFT` | Vence el período de gracia sin que el participante vuelva. | Timeout |
+| `RECONNECTING → LEFT` | Vence el período de gracia sin que el participante vuelva, o termina la reunión. | Timeout / Host |
 
 Notas:
 
@@ -70,4 +70,8 @@ Notas:
 - Un participante puede tener cuenta o ser invitado (ver [ADR 004](adr/004-authentication.md)); las transiciones son las mismas. Su identidad es el id de participante, no el nombre.
 - Para el historial se guardan la hora de ingreso y de salida de cada participante. Las solicitudes en `REJECTED` también se conservan: el detalle de la reunión muestra quién fue rechazado.
 - Los cortes breves los resuelve `livekit-client` por su cuenta sin que LiveKit emita `participant_left`; en ese caso el participante sigue en `CONNECTED`.
-- La duración del período de gracia y el mapeo exacto de motivos de desconexión de LiveKit se definirán al implementar el módulo `participant`.
+- El período de gracia es de 2 minutos (`meetflow.reconnect-grace`). LiveKit espera lo mismo antes de cerrar una sala vacía, así que un anfitrión que se cae estando solo no pierde la reunión.
+- Motivos de `participant_left`: `CLIENT_INITIATED` y `PARTICIPANT_REMOVED` son una salida, igual que el cierre de la sala (`ROOM_DELETED`, `ROOM_CLOSED`). Cualquier otro cuenta como caída de red.
+- Quien vence el período de gracia queda con la hora de salida del momento en que perdió la conexión.
+- Cancelar la reunión con la sala abierta también saca a quienes ya estaban conectados.
+- Un token de LiveKit puede seguir vigente después de salir. Si alguien sin permiso entra a la sala con él, el backend lo expulsa.

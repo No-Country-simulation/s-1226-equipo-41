@@ -9,6 +9,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -25,6 +26,11 @@ class ParticipantController {
 	@GetMapping("/me")
 	ParticipantResponse me(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID meetingId) {
 		return ParticipantResponse.from(participantService.findOwn(meetingId, Caller.from(jwt)));
+	}
+
+	@PostMapping("/me/media-token")
+	MediaTokenResponse mediaToken(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID meetingId) {
+		return MediaTokenResponse.from(participantService.issueMediaAccess(meetingId, Caller.from(jwt)));
 	}
 
 }

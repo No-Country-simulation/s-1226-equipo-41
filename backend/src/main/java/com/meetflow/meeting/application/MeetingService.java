@@ -6,11 +6,14 @@ import java.util.UUID;
 import java.util.function.Consumer;
 
 import com.meetflow.meeting.domain.Meeting;
+import com.meetflow.meeting.domain.MeetingClosed;
 import com.meetflow.meeting.domain.MeetingCode;
 import com.meetflow.meeting.domain.MeetingNotFoundException;
 import com.meetflow.meeting.domain.MeetingRepository;
+import com.meetflow.meeting.domain.MeetingStatus;
 import com.meetflow.meeting.domain.NotMeetingHostException;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,9 +22,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class MeetingService {
 
 	private final MeetingRepository meetings;
+	private final ApplicationEventPublisher events;
 
-	public MeetingService(MeetingRepository meetings) {
+	public MeetingService(MeetingRepository meetings, ApplicationEventPublisher events) {
 		this.meetings = meetings;
+		this.events = events;
 	}
 
 	public Meeting create(UUID hostId, String title, Instant scheduledAt) {
@@ -62,11 +67,32 @@ public class MeetingService {
 	}
 
 	public Meeting end(UUID meetingId, UUID userId) {
-		return asHost(meetingId, userId, meeting -> meeting.end(Instant.now()));
+		Instant now = Instant.now();
+		Meeting meeting = asHost(meetingId, userId, found -> found.end(now));
+		events.publishEvent(new MeetingClosed(meetingId, now));
+		return meeting;
 	}
 
 	public Meeting cancel(UUID meetingId, UUID userId) {
-		return asHost(meetingId, userId, Meeting::cancel);
+		Meeting meeting = asHost(meetingId, userId, Meeting::cancel);
+		events.publishEvent(new MeetingClosed(meetingId, Instant.now()));
+		return meeting;
+	}
+
+	/** The host entered the room. Does nothing if the meeting was already live. */
+	public void start(UUID meetingId, Instant at) {
+		Meeting meeting = find(meetingId);
+		if (meeting.getStatus() == MeetingStatus.WAITING) {
+			meeting.start(at);
+		}
+	}
+
+	/** Everybody left a live meeting without the host ending it. */
+	public void endAbandoned(UUID meetingId, Instant at) {
+		meetings.findById(meetingId).filter(meeting -> meeting.getStatus() == MeetingStatus.LIVE).ifPresent(meeting -> {
+			meeting.end(at);
+			events.publishEvent(new MeetingClosed(meetingId, at));
+		});
 	}
 
 	private Meeting asHost(UUID meetingId, UUID userId, Consumer<Meeting> action) {

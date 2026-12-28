@@ -93,7 +93,11 @@ public class Meeting {
 
 	/** People only enter, or ask to enter, while the room is open. */
 	public void requireOpenRoom() {
-		require(status == MeetingStatus.WAITING || status == MeetingStatus.LIVE, "joined");
+		require(isRoomOpen(), "joined");
+	}
+
+	public boolean isRoomOpen() {
+		return status == MeetingStatus.WAITING || status == MeetingStatus.LIVE;
 	}
 
 	public boolean isHostedBy(UUID userId) {

@@ -45,6 +45,7 @@ services:
     command: --config /etc/livekit.yaml
     environment:
       LIVEKIT_KEYS: '${LIVEKIT_API_KEY}: ${LIVEKIT_API_SECRET}'
+      LIVEKIT_WEBHOOK_API_KEY: ${LIVEKIT_API_KEY}
     volumes:
       - ./livekit/livekit.yaml:/etc/livekit.yaml:ro
 

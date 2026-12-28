@@ -33,6 +33,9 @@ flowchart LR
 
 - El backend decide **quién** puede entrar; LiveKit solo transporta medios. Un participante recibe su token de LiveKit únicamente después de ser aprobado.
 - Los **webhooks de LiveKit son la fuente de verdad** del estado de conexión (conectado, reconectando, salió). El frontend no informa su propio estado de conexión al backend.
+- El token de LiveKit se pide en `POST /api/meetings/{id}/participants/me/media-token` cada vez que hay que conectarse, y dura 5 minutos. LiveKit renueva el de quien ya está en la sala.
+- LiveKit avisa en `POST /api/livekit/webhook`. El backend valida la firma y descarta los avisos repetidos o de sesiones reemplazadas.
+- El frontend crea la sala con `disconnectOnPageLeave: false`. Con el valor por defecto, `livekit-client` avisa una salida voluntaria al recargar la página y el participante pierde su lugar. El botón de salir llama a `room.disconnect()`.
 - El estado de reunión y participante se modela como **máquina de estados** en el dominio (ver [states.md](states.md)).
 - El **estado de micrófono, cámara y pantalla compartida** de cada participante lo da `livekit-client` (eventos de pistas silenciadas o publicadas); no pasa por el backend.
 
