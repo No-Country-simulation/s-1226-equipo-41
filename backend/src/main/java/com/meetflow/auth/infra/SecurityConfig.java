@@ -48,8 +48,12 @@ class SecurityConfig {
 				.requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
 				.requestMatchers(HttpMethod.GET, "/api/meetings/by-code/*").permitAll()
 				.requestMatchers(HttpMethod.POST, "/api/meetings/*/join-requests").permitAll()
+				// LiveKit signs its webhooks; the controller checks the signature
+				.requestMatchers(HttpMethod.POST, "/api/livekit/webhook").permitAll()
 				.requestMatchers("/actuator/health").permitAll()
 				.requestMatchers(HttpMethod.GET, "/api/meetings/*/participants/me")
+				.hasAnyAuthority(USER_AUTHORITY, GUEST_AUTHORITY)
+				.requestMatchers(HttpMethod.POST, "/api/meetings/*/participants/me/media-token")
 				.hasAnyAuthority(USER_AUTHORITY, GUEST_AUTHORITY)
 				// Endpoints open to guests must be listed explicitly above
 				.anyRequest().hasAuthority(USER_AUTHORITY))

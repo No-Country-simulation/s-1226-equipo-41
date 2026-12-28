@@ -1,12 +1,15 @@
 package com.meetflow.participant.infra;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 import com.meetflow.participant.domain.Participant;
 import com.meetflow.participant.domain.ParticipantRepository;
+import jakarta.persistence.LockModeType;
 
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 
@@ -32,5 +35,19 @@ interface JpaParticipantRepository extends Repository<Participant, UUID>, Partic
 			where p.meetingId = :meetingId and p.status = ParticipantStatus.REQUESTED
 			order by p.requestedAt""")
 	List<Participant> findRequested(UUID meetingId);
+
+	@Override
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	@Query("""
+			select p from Participant p
+			where p.meetingId = :meetingId
+			and p.status in (ParticipantStatus.CONNECTED, ParticipantStatus.RECONNECTING)""")
+	List<Participant> findInRoom(UUID meetingId);
+
+	@Override
+	@Query("""
+			select p from Participant p
+			where p.status = ParticipantStatus.RECONNECTING and p.disconnectedAt < :limit""")
+	List<Participant> findDisconnectedBefore(Instant limit);
 
 }

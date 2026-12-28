@@ -1,5 +1,6 @@
 package com.meetflow.participant.domain;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -18,5 +19,11 @@ public interface ParticipantRepository {
 
 	/** Requests waiting for the host, oldest first. */
 	List<Participant> findRequested(UUID meetingId);
+
+	/** Participants connected or reconnecting, locked until the transaction ends. */
+	List<Participant> findInRoom(UUID meetingId);
+
+	/** Participants still reconnecting who lost the connection before the given time. */
+	List<Participant> findDisconnectedBefore(Instant limit);
 
 }
