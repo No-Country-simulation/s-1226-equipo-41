@@ -18,6 +18,9 @@ La reconexión también depende de la identidad: al volver después de una caíd
   - para invitados, al pedir ingreso: un token limitado a esa reunión, con el id de participante como sujeto.
 - La **identidad en LiveKit es el id de participante**, no el nombre. Así una reconexión con el mismo token se reconoce como la misma persona.
 - **Historial:** un usuario con cuenta ve las reuniones que creó y aquellas en las que participó, con su rol. Los invitados no tienen historial propio, pero quedan registrados en el detalle de cada reunión.
+- **Recuperar contraseña por email:** el usuario pide un enlace con su email y el backend le envía un enlace para crear una contraseña nueva.
+  - El enlace sirve una sola vez y vence a los 30 minutos. En la base solo se guarda el hash del token.
+  - La respuesta es la misma exista o no la cuenta, para no revelar qué emails están registrados.
 
 ## Alternativas consideradas
 
@@ -29,5 +32,6 @@ La reconexión también depende de la identidad: al volver después de una caíd
 
 - El backend maneja dos tipos de identidad (usuario e invitado) y los permisos dependen del rol en cada reunión, no del tipo de cuenta.
 - El token del invitado tiene que sobrevivir a una recarga de la página durante la reunión (por ejemplo, en `sessionStorage`) para que la reconexión funcione.
-- Hacen falta pantallas de registro e inicio de sesión, y una tabla de usuarios.
-- Quedan fuera por ahora: recuperar contraseña, verificar el email y el login social.
+- Hacen falta pantallas de registro, inicio de sesión y recuperación de contraseña, una tabla de usuarios y otra de tokens de recuperación.
+- El backend necesita un servicio de envío de correo (SMTP) para el enlace de recuperación.
+- Quedan fuera por ahora: verificar el email y el login social.

@@ -19,7 +19,7 @@ meetflow/
 │     ├─ participant/            # Participantes, roles y estado de conexión
 │     ├─ chat/                   # Mensajes de chat de la reunión
 │     ├─ history/                # Historial de reuniones finalizadas
-│     ├─ auth/                   # Cuentas, invitados y JWT
+│     ├─ auth/                   # Cuentas, invitados, JWT y recuperación de contraseña
 │     ├─ realtime/               # WebSocket/STOMP: publicación de eventos a clientes
 │     ├─ livekit/                # Integración con LiveKit (tokens y webhooks)
 │     └─ shared/                 # Utilidades y tipos transversales

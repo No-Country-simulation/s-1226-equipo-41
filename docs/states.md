@@ -25,6 +25,7 @@ Al pasar a `ENDED` la reunión queda registrada en el historial.
 Notas:
 
 - Toda reunión nace en `SCHEDULED`, con o sin fecha programada. "Empezar ahora" solo significa que el anfitrión la abre enseguida; "Programar" la deja en la agenda hasta que el anfitrión la inicia.
+- El título, la fecha y la hora solo se pueden editar en `SCHEDULED`. Editar no cambia el estado.
 - Solo se aceptan solicitudes de ingreso en `WAITING` y `LIVE`. Si alguien abre el enlace en `SCHEDULED`, ve que la reunión todavía no empezó; en `ENDED`, que ya finalizó.
 
 ## Participante

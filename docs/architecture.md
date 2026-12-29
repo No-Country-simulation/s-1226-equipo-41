@@ -41,6 +41,7 @@ flowchart LR
 Detalle en [ADR 004](adr/004-authentication.md).
 
 - **Usuarios con cuenta** (anfitriones y participantes que quieran historial): email y contraseña con BCrypt; el backend emite un JWT al iniciar sesión.
+- **Recuperar contraseña:** el backend envía por SMTP un enlace de un solo uso que vence a los 30 minutos; solo guarda el hash del token.
 - **Invitados:** al pedir ingreso reciben un JWT limitado a esa reunión, con el id de participante como sujeto.
 - Cada reunión tiene un **código corto** (por ejemplo, `a1b2c3`) que forma el enlace `/m/{código}` y también se puede ingresar a mano.
 - La identidad en LiveKit es el id de participante, así una reconexión se reconoce como la misma persona.
@@ -67,7 +68,7 @@ backend/src/main/java/com/meetflow/
 ├─ participant/     # Participantes, roles y estado de conexión
 ├─ chat/            # Mensajes de chat
 ├─ history/         # Historial de reuniones
-├─ auth/            # Cuentas, invitados y emisión de JWT
+├─ auth/            # Cuentas, invitados, emisión de JWT y recuperación de contraseña
 ├─ realtime/        # Configuración STOMP y publicación de eventos a clientes
 ├─ livekit/         # Implementación de MediaServerGateway y recepción de webhooks
 └─ shared/          # Tipos y utilidades transversales
@@ -92,10 +93,10 @@ frontend/src/app/
 │  ├─ media/        # Envoltura de livekit-client
 │  └─ api/          # Clientes HTTP del backend
 ├─ features/
-│  ├─ account/      # Registro e inicio de sesión
-│  ├─ meetings/     # Agenda, crear o programar reunión, unirse con código, historial
-│  ├─ lobby/        # Pre-join (cámara y micrófono), sala de espera y solicitudes del anfitrión
-│  └─ room/         # Reunión en curso: video, controles, chat, pantalla, reconexión
+│  ├─ account/      # Registro, inicio de sesión y recuperación de contraseña
+│  ├─ meetings/     # Agenda, crear, programar o editar reunión, unirse con código, historial
+│  ├─ lobby/        # Pre-join (cámara y micrófono) y sala de espera
+│  └─ room/         # Reunión en curso: video, controles, chat, participantes y solicitudes, pantalla, reconexión
 └─ shared/          # Componentes, pipes y utilidades reutilizables
 ```
 
@@ -112,6 +113,7 @@ El diseño está en Figma: [MeetFlow — UI](https://www.figma.com/design/WaqOuW
 - **Componentes reutilizables:** Button, Icon button, Input field, Badge, Avatar (iniciales sobre un color), Nav item, Sidebar, Agenda item, Control button y Video tile. Cada uno se corresponde con un componente de `shared/` en Angular.
 - **Navegación:** barra lateral en escritorio; en celular, barra superior y pestañas abajo.
 - **Video:** sin imágenes de cámara de ejemplo. Con la cámara apagada se muestra un círculo de color con las dos iniciales.
+- **Panel lateral de la sala:** muestra el chat o la lista de participantes, cada uno con su botón en la barra de controles. El anfitrión ve en la lista, arriba, las solicitudes de ingreso pendientes.
 
 ## Canales STOMP
 
