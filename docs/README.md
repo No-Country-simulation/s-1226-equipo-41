@@ -3,6 +3,7 @@
 - [Contexto del reto](context.md): problema de negocio, flujo esperado y criterio de éxito.
 - [Arquitectura](architecture.md): backend, frontend, identidad y acceso, diseño de la interfaz y canales STOMP.
 - [Máquinas de estado](states.md): estados de reunión y participante, y sus transiciones.
+- [Base de datos](database.md): diagrama entidad-relación, tablas, índices y qué consulta cada pantalla.
 
 ## Decisiones de arquitectura (ADRs)
 
