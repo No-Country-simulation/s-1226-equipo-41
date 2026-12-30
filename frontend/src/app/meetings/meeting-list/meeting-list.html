@@ -105,4 +105,7 @@
 			</section>
 		</div>
 	</main>
+	@if (isNewMeetingModalOpen()) {
+		<mf-new-meeting-modal (closeModal)="closeNewMeetingModal()" (createMeeting)="handleCreateMeeting($event)" />
+	}
 </div>
