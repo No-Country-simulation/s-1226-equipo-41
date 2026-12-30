@@ -1,0 +1,101 @@
+<!-- Overlay Backdrop -->
+<div
+	tabindex="-1"
+	(click)="onBackdropClick($event)"
+	(keydown.escape)="closeModal.emit()"
+	class="fixed inset-0 z-50 flex items-center justify-center bg-overlay/50 px-4"
+>
+	<!-- Modal Dialog -->
+	<div
+		role="dialog"
+		aria-modal="true"
+		aria-labelledby="edit-meeting-title"
+		class="w-full max-w-[420px] rounded-lg border border-border bg-background p-6 shadow-[var(--shadow-dialog)]"
+	>
+		<!-- Header -->
+		<div class="flex items-center justify-between">
+			<h2 id="edit-meeting-title" class="text-base font-semibold text-foreground">Editar reunión</h2>
+			<button
+				type="button"
+				(click)="closeModal.emit()"
+				aria-label="Cerrar modal"
+				class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+			>
+				<svg lucideX [size]="16"></svg>
+			</button>
+		</div>
+
+		<!-- Form -->
+		<form (ngSubmit)="submitForm()" class="mt-4 space-y-4">
+			<!-- Meeting Title -->
+			<div>
+				<label for="editMeetingTitle" class="mb-1.5 block text-xs font-medium text-foreground">
+					Título de la reunión
+				</label>
+				<input
+					id="editMeetingTitle"
+					type="text"
+					name="editMeetingTitle"
+					[ngModel]="title()"
+					(ngModelChange)="title.set($event)"
+					(blur)="titleTouched.set(true)"
+					placeholder="Ej.: Daily del equipo"
+					class="h-9 w-full rounded-md border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
+					[class.border-destructive]="isTitleInvalid"
+					[class.focus:border-destructive]="isTitleInvalid"
+					[class.border-input]="!isTitleInvalid"
+					[class.focus:border-primary]="!isTitleInvalid"
+					[class.focus:ring-2]="!isTitleInvalid"
+					[class.focus:ring-ring]="!isTitleInvalid"
+				/>
+				@if (isTitleInvalid) {
+					<p class="mt-1 text-xs text-destructive-foreground">Este campo es obligatorio</p>
+				}
+			</div>
+
+			<!-- Date & Time -->
+			<div class="grid grid-cols-2 gap-3">
+				<div>
+					<label for="editMeetingDate" class="mb-1.5 block text-xs font-medium text-foreground"> Fecha </label>
+					<input
+						id="editMeetingDate"
+						type="date"
+						name="editMeetingDate"
+						[ngModel]="date()"
+						(ngModelChange)="date.set($event)"
+						class="h-9 w-full rounded-md border border-input bg-background px-3 text-xs text-foreground focus:border-primary focus:ring-2 focus:ring-ring focus:outline-none"
+					/>
+				</div>
+
+				<div>
+					<label for="editMeetingTime" class="mb-1.5 block text-xs font-medium text-foreground"> Hora </label>
+					<input
+						id="editMeetingTime"
+						type="time"
+						name="editMeetingTime"
+						[ngModel]="time()"
+						(ngModelChange)="time.set($event)"
+						class="h-9 w-full rounded-md border border-input bg-background px-3 text-xs text-foreground focus:border-primary focus:ring-2 focus:ring-ring focus:outline-none"
+					/>
+				</div>
+			</div>
+
+			<!-- Footer Actions -->
+			<div class="flex items-center justify-end gap-2 pt-2">
+				<button
+					type="button"
+					(click)="closeModal.emit()"
+					class="h-8 cursor-pointer rounded-md border border-border bg-background px-3.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+				>
+					Cancelar
+				</button>
+				<button
+					type="submit"
+					class="h-8 cursor-pointer rounded-md bg-primary px-4 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
+				>
+					Guardar cambios
+				</button>
+			</div>
+		</form>
+	</div>
+</div>

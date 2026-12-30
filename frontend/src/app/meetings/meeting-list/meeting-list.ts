@@ -3,12 +3,14 @@ import { FormsModule } from '@angular/forms';
 import { LucideCalendar, LucideCheck, LucideLink, LucidePencil } from '@lucide/angular';
 
 import { Sidebar } from '../../shared/sidebar/sidebar';
+import { type EditableMeetingData, EditMeetingModal } from '../edit-meeting-modal/edit-meeting-modal';
 import { NewMeetingModal, type NewMeetingPayload } from '../new-meeting-modal/new-meeting-modal';
 
 interface ScheduledMeeting {
 	id: string;
 	day: string;
 	month: string;
+	fullDate: string;
 	title: string;
 	time: string;
 	code: string;
@@ -18,7 +20,16 @@ const MONTHS_SHORT = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 's
 
 @Component({
 	selector: 'mf-meeting-list',
-	imports: [FormsModule, Sidebar, NewMeetingModal, LucideCalendar, LucidePencil, LucideLink, LucideCheck],
+	imports: [
+		FormsModule,
+		Sidebar,
+		NewMeetingModal,
+		EditMeetingModal,
+		LucideCalendar,
+		LucidePencil,
+		LucideLink,
+		LucideCheck
+	],
 	templateUrl: './meeting-list.html',
 	styleUrl: './meeting-list.css'
 })
@@ -26,12 +37,14 @@ export class MeetingList {
 	joinCode = signal('');
 	copiedMeetingId = signal<string | null>(null);
 	isNewMeetingModalOpen = signal(false);
+	editingMeeting = signal<EditableMeetingData | null>(null);
 
 	upcomingMeetings = signal<ScheduledMeeting[]>([
 		{
 			id: '1',
 			day: '24',
 			month: 'dic',
+			fullDate: '2026-12-24',
 			title: 'Daily del equipo',
 			time: '10:00',
 			code: 'daily-eq'
@@ -40,6 +53,7 @@ export class MeetingList {
 			id: '2',
 			day: '26',
 			month: 'dic',
+			fullDate: '2026-12-26',
 			title: 'Reunión con cliente Acme',
 			time: '15:30',
 			code: 'acme-26'
@@ -48,6 +62,7 @@ export class MeetingList {
 			id: '3',
 			day: '29',
 			month: 'dic',
+			fullDate: '2026-12-29',
 			title: 'Planificación sprint',
 			time: '09:00',
 			code: 'sprint-29'
@@ -82,6 +97,7 @@ export class MeetingList {
 			id: crypto.randomUUID(),
 			day: String(Number(dayPart)),
 			month: MONTHS_SHORT[monthIndex],
+			fullDate: payload.date,
 			title: payload.title,
 			time: payload.time,
 			code: Math.random().toString(36).substring(2, 8)
@@ -91,8 +107,37 @@ export class MeetingList {
 	}
 
 	editMeeting(meeting: ScheduledMeeting): void {
-		if (!meeting.id) return;
-		// TODO: Open edit meeting modal
+		this.editingMeeting.set({
+			id: meeting.id,
+			title: meeting.title,
+			date: meeting.fullDate,
+			time: meeting.time
+		});
+	}
+
+	closeEditMeetingModal(): void {
+		this.editingMeeting.set(null);
+	}
+
+	handleSaveMeetingChanges(updated: EditableMeetingData): void {
+		const [, monthPart = '01', dayPart = '01'] = updated.date.split('-');
+		const monthIndex = Math.max(0, Math.min(11, Number(monthPart) - 1));
+
+		this.upcomingMeetings.update(list =>
+			list.map(item =>
+				item.id === updated.id
+					? {
+							...item,
+							title: updated.title,
+							day: String(Number(dayPart)),
+							month: MONTHS_SHORT[monthIndex],
+							fullDate: updated.date,
+							time: updated.time
+						}
+					: item
+			)
+		);
+		this.closeEditMeetingModal();
 	}
 
 	copyMeetingLink(meeting: ScheduledMeeting): void {

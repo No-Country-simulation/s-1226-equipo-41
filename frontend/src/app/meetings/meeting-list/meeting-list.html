@@ -105,7 +105,18 @@
 			</section>
 		</div>
 	</main>
+
+	<!-- New Meeting Modal -->
 	@if (isNewMeetingModalOpen()) {
 		<mf-new-meeting-modal (closeModal)="closeNewMeetingModal()" (createMeeting)="handleCreateMeeting($event)" />
+	}
+
+	<!-- Edit Meeting Modal -->
+	@if (editingMeeting(); as meetingToEdit) {
+		<mf-edit-meeting-modal
+			[meeting]="meetingToEdit"
+			(closeModal)="closeEditMeetingModal()"
+			(saveChanges)="handleSaveMeetingChanges($event)"
+		/>
 	}
 </div>
