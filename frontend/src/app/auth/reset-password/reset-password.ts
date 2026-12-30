@@ -1,10 +1,11 @@
 import { Component, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { LucideEye, LucideEyeOff, LucideKeyRound, LucideVideo } from '@lucide/angular';
+import { RouterLink } from '@angular/router';
+import { LucideCheckCircle2, LucideEye, LucideEyeOff, LucideKeyRound, LucideVideo } from '@lucide/angular';
 
 @Component({
 	selector: 'mf-reset-password',
-	imports: [FormsModule, LucideVideo, LucideKeyRound, LucideEye, LucideEyeOff],
+	imports: [FormsModule, RouterLink, LucideVideo, LucideKeyRound, LucideEye, LucideEyeOff, LucideCheckCircle2],
 	templateUrl: './reset-password.html',
 	styleUrl: './reset-password.css'
 })
@@ -13,6 +14,7 @@ export class ResetPassword {
 	confirmPassword = signal('');
 	showNewPassword = signal(false);
 	showConfirmPassword = signal(false);
+	passwordUpdated = signal(false);
 
 	passwordsMatch = computed(() => this.newPassword().length >= 8 && this.newPassword() === this.confirmPassword());
 
@@ -26,6 +28,7 @@ export class ResetPassword {
 
 	submitNewPassword(): void {
 		if (!this.passwordsMatch()) return;
+		this.passwordUpdated.set(true);
 		// TODO: Connect with password reset confirmation service
 	}
 }
