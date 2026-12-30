@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { LucideCheck, LucideLink, LucidePencil } from '@lucide/angular';
+import { LucideCalendar, LucideCheck, LucideLink, LucidePencil } from '@lucide/angular';
 
 import { Sidebar } from '../../shared/sidebar/sidebar';
 
@@ -15,7 +15,7 @@ interface ScheduledMeeting {
 
 @Component({
 	selector: 'mf-meeting-list',
-	imports: [FormsModule, Sidebar, LucidePencil, LucideLink, LucideCheck],
+	imports: [FormsModule, Sidebar, LucideCalendar, LucidePencil, LucideLink, LucideCheck],
 	templateUrl: './meeting-list.html',
 	styleUrl: './meeting-list.css'
 })
