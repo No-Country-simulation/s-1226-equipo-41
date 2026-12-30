@@ -1,5 +1,10 @@
 <!-- Overlay Backdrop -->
-<div (click)="onBackdropClick($event)" class="fixed inset-0 z-50 flex items-center justify-center bg-overlay/50 px-4">
+<div
+	tabindex="-1"
+	(click)="onBackdropClick($event)"
+	(keydown.escape)="closeModal.emit()"
+	class="fixed inset-0 z-50 flex items-center justify-center bg-overlay/50 px-4"
+>
 	<!-- Modal Dialog -->
 	<div
 		role="dialog"
