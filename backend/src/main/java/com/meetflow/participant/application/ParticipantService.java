@@ -43,7 +43,7 @@ public class ParticipantService {
 		meetingService.find(meetingId).requireOpenRoom();
 		Participant participant = findOwn(meetingId, caller);
 		participant.requireAdmitted();
-		return mediaServer.issueAccess(meetingId, participant.getId(), participant.getName(),
+		return mediaServer.issueAccess(meetingId, participant.getId(), participant.getDisplayName(),
 				participant.getRole().name());
 	}
 

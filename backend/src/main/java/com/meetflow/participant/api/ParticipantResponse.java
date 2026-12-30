@@ -11,7 +11,7 @@ public record ParticipantResponse(UUID id, String name, ParticipantRole role, Pa
 		boolean guest, Instant requestedAt) {
 
 	public static ParticipantResponse from(Participant participant) {
-		return new ParticipantResponse(participant.getId(), participant.getName(), participant.getRole(),
+		return new ParticipantResponse(participant.getId(), participant.getDisplayName(), participant.getRole(),
 				participant.getStatus(), participant.isGuest(), participant.getRequestedAt());
 	}
 

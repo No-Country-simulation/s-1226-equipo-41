@@ -29,8 +29,9 @@ public class Participant {
 	@Column(updatable = false)
 	private UUID userId;
 
+	/** Copied when asking to join, so later changes to the account do not alter past meetings. */
 	@Column(nullable = false, updatable = false)
-	private String name;
+	private String displayName;
 
 	@Enumerated(EnumType.STRING)
 	@Column(nullable = false, updatable = false)
@@ -59,27 +60,29 @@ public class Participant {
 	protected Participant() {
 	}
 
-	private Participant(UUID meetingId, UUID userId, String name, ParticipantRole role, ParticipantStatus status,
+	private Participant(UUID meetingId, UUID userId, String displayName, ParticipantRole role, ParticipantStatus status,
 			Instant now) {
 		this.meetingId = meetingId;
 		this.userId = userId;
-		this.name = name.strip();
+		this.displayName = displayName.strip();
 		this.role = role;
 		this.status = status;
 		this.requestedAt = now;
 	}
 
 	/** The host skips the waiting room. */
-	public static Participant host(UUID meetingId, UUID userId, String name, Instant now) {
-		return new Participant(meetingId, userId, name, ParticipantRole.HOST, ParticipantStatus.APPROVED, now);
+	public static Participant host(UUID meetingId, UUID userId, String displayName, Instant now) {
+		return new Participant(meetingId, userId, displayName, ParticipantRole.HOST, ParticipantStatus.APPROVED, now);
 	}
 
-	public static Participant withAccount(UUID meetingId, UUID userId, String name, Instant now) {
-		return new Participant(meetingId, userId, name, ParticipantRole.PARTICIPANT, ParticipantStatus.REQUESTED, now);
+	public static Participant withAccount(UUID meetingId, UUID userId, String displayName, Instant now) {
+		return new Participant(meetingId, userId, displayName, ParticipantRole.PARTICIPANT, ParticipantStatus.REQUESTED,
+				now);
 	}
 
-	public static Participant guest(UUID meetingId, String name, Instant now) {
-		return new Participant(meetingId, null, name, ParticipantRole.PARTICIPANT, ParticipantStatus.REQUESTED, now);
+	public static Participant guest(UUID meetingId, String displayName, Instant now) {
+		return new Participant(meetingId, null, displayName, ParticipantRole.PARTICIPANT, ParticipantStatus.REQUESTED,
+				now);
 	}
 
 	public void approve() {
@@ -164,8 +167,8 @@ public class Participant {
 		return id;
 	}
 
-	public String getName() {
-		return name;
+	public String getDisplayName() {
+		return displayName;
 	}
 
 	public ParticipantRole getRole() {
