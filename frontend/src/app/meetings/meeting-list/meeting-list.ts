@@ -88,7 +88,6 @@ export class MeetingList {
 		};
 
 		this.upcomingMeetings.update(list => [newItem, ...list]);
-		this.closeNewMeetingModal();
 	}
 
 	editMeeting(meeting: ScheduledMeeting): void {
@@ -97,7 +96,7 @@ export class MeetingList {
 	}
 
 	copyMeetingLink(meeting: ScheduledMeeting): void {
-		const url = `${window.location.origin}/lobby/${meeting.code}`;
+		const url = `${window.location.origin}/m/${meeting.code}`;
 		void navigator.clipboard.writeText(url);
 		this.copiedMeetingId.set(meeting.id);
 		setTimeout(() => {
