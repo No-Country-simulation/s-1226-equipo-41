@@ -1,0 +1,107 @@
+<div class="flex min-h-screen flex-col bg-background md:flex-row">
+	<!-- Reusable Navigation -->
+	<mf-sidebar (newMeetingClick)="openNewMeeting()" />
+
+	<!-- Main Content -->
+	<main class="flex-1 overflow-y-auto bg-background-subtle px-4 pt-5 pb-20 md:bg-background md:px-8 md:py-7">
+		<div class="mx-auto max-w-4xl">
+			<!-- Header -->
+			<div>
+				<h1 class="text-lg font-semibold text-foreground">Historial</h1>
+				<p class="mt-0.5 text-xs text-muted-foreground">Reuniones que creaste o en las que participaste.</p>
+			</div>
+
+			<!-- History List -->
+			@if (pastMeetings().length > 0) {
+				<!-- Desktop Table Card -->
+				<section class="mt-6 hidden overflow-hidden rounded-lg border border-border bg-background md:block">
+					<!-- Table Header -->
+					<div
+						class="grid grid-cols-12 items-center border-b border-border bg-background-subtle px-5 py-2.5 text-[11px] font-medium text-muted-foreground"
+					>
+						<div class="col-span-6">Reunión</div>
+						<div class="col-span-2">Rol</div>
+						<div class="col-span-2">Duración</div>
+						<div class="col-span-2 pr-6 text-right">Participantes</div>
+					</div>
+
+					<!-- Table Rows -->
+					@for (item of pastMeetings(); track item.id; let isLast = $last) {
+						<button
+							type="button"
+							(click)="openMeetingDetail(item.id)"
+							class="grid w-full cursor-pointer grid-cols-12 items-center px-5 py-3.5 text-left transition-colors hover:bg-background-subtle"
+							[class.border-b]="!isLast"
+							[class.border-border]="!isLast"
+						>
+							<!-- Title & Date -->
+							<div class="col-span-6 pr-4">
+								<p class="text-xs font-semibold text-foreground">{{ item.title }}</p>
+								<p class="mt-0.5 text-[11px] text-muted-foreground">{{ item.dateTime }}</p>
+							</div>
+
+							<!-- Role Pill -->
+							<div class="col-span-2">
+								<span
+									class="inline-flex items-center rounded-sm px-2 py-0.5 text-[11px] font-medium"
+									[class.bg-primary-subtle]="item.role === 'Anfitrión'"
+									[class.text-primary-subtle-foreground]="item.role === 'Anfitrión'"
+									[class.bg-muted]="item.role === 'Participante'"
+									[class.text-secondary-foreground]="item.role === 'Participante'"
+								>
+									{{ item.role }}
+								</span>
+							</div>
+
+							<!-- Duration -->
+							<div class="col-span-2 text-xs text-foreground">{{ item.duration }}</div>
+
+							<!-- Participants Count + Chevron -->
+							<div class="col-span-2 flex items-center justify-end gap-3 text-xs text-foreground">
+								<span>{{ item.participantsCount }}</span>
+								<svg lucideChevronRight [size]="14" class="text-muted-foreground"></svg>
+							</div>
+						</button>
+					}
+				</section>
+
+				<!-- Mobile Cards List -->
+				<section class="mt-5 space-y-2.5 md:hidden">
+					@for (item of pastMeetings(); track item.id) {
+						<button
+							type="button"
+							(click)="openMeetingDetail(item.id)"
+							class="flex w-full cursor-pointer items-start justify-between gap-3 rounded-lg border border-border bg-background p-4 text-left transition-colors hover:bg-muted/40"
+						>
+							<div class="min-w-0">
+								<p class="truncate text-xs font-semibold text-foreground">{{ item.title }}</p>
+								<p class="mt-1 text-[11px] text-muted-foreground">
+									{{ item.dateTime }} · {{ item.duration }} · {{ item.participantsCount }}
+									participantes
+								</p>
+							</div>
+
+							<span
+								class="shrink-0 rounded-sm px-2 py-0.5 text-[11px] font-medium"
+								[class.bg-primary-subtle]="item.role === 'Anfitrión'"
+								[class.text-primary-subtle-foreground]="item.role === 'Anfitrión'"
+								[class.bg-muted]="item.role === 'Participante'"
+								[class.text-secondary-foreground]="item.role === 'Participante'"
+							>
+								{{ item.role }}
+							</span>
+						</button>
+					}
+				</section>
+			} @else {
+				<!-- Empty State -->
+				<section
+					class="mt-6 flex flex-col items-center justify-center rounded-lg border border-border bg-background px-6 py-12 text-center"
+				>
+					<svg lucideHistory [size]="20" class="text-muted-foreground"></svg>
+					<p class="mt-3 text-xs text-muted-foreground">Todavía no participaste en ninguna reunión.</p>
+				</section>
+			}
+		</div>
+	</main>
+</div>
