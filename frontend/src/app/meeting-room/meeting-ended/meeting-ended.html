@@ -1,0 +1,25 @@
+<div class="flex min-h-screen flex-col bg-background">
+	<!-- Top Left Brand Header -->
+	<header class="px-6 py-5">
+		<div class="flex items-center gap-2.5">
+			<div class="flex h-7 w-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
+				<svg lucideVideo [size]="16"></svg>
+			</div>
+			<span class="text-base font-semibold tracking-tight text-foreground">MeetFlow</span>
+		</div>
+	</header>
+
+	<!-- Centered Ended Message -->
+	<main class="flex flex-1 flex-col items-center justify-center px-4 pb-16 text-center">
+		<h1 class="text-lg font-semibold text-foreground">La reunión finalizó</h1>
+		<p class="mt-1.5 text-xs font-medium text-muted-foreground">{{ meetingTitle() }}</p>
+		<p class="mt-0.5 text-xs text-muted-foreground">{{ endedByHostMessage() }}</p>
+
+		<a
+			routerLink="/meetings"
+			class="mt-6 inline-flex h-9 items-center justify-center rounded-md border border-border bg-background px-4 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+		>
+			Volver al inicio
+		</a>
+	</main>
+</div>
