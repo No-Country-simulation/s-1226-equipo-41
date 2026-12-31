@@ -1,0 +1,48 @@
+<aside
+	class="fixed inset-0 z-40 flex flex-col bg-room-surface text-room-foreground md:static md:h-full md:w-80 md:shrink-0 md:rounded-lg md:border md:border-room-surface-raised"
+>
+	<!-- Header -->
+	<div class="flex items-center justify-between px-4 py-3.5">
+		<h2 class="text-sm font-semibold text-room-foreground">Chat</h2>
+		<button
+			type="button"
+			(click)="closePanel.emit()"
+			aria-label="Cerrar chat"
+			class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-room-muted-foreground transition-colors hover:bg-room-surface-raised hover:text-room-foreground"
+		>
+			<svg lucideX [size]="16"></svg>
+		</button>
+	</div>
+
+	<!-- Messages List -->
+	<div class="flex-1 space-y-3.5 overflow-y-auto px-4 py-2">
+		@for (msg of messages(); track msg.id) {
+			<div>
+				<div class="flex items-baseline gap-2">
+					<span class="text-xs font-semibold text-room-foreground">{{ msg.senderName }}</span>
+					<span class="text-[11px] text-room-muted-foreground">{{ msg.time }}</span>
+				</div>
+				<p class="mt-0.5 text-xs leading-relaxed text-room-foreground/90">{{ msg.text }}</p>
+			</div>
+		}
+	</div>
+
+	<!-- Input Bar -->
+	<form (ngSubmit)="submitMessage()" class="flex items-center gap-2 p-3">
+		<input
+			type="text"
+			name="chatDraft"
+			[ngModel]="draftText()"
+			(ngModelChange)="draftText.set($event)"
+			placeholder="Escribí un mensaje"
+			class="h-9 flex-1 rounded-md bg-room-surface-raised px-3 text-xs text-room-foreground placeholder:text-room-muted-foreground focus:ring-1 focus:ring-primary focus:outline-none"
+		/>
+		<button
+			type="submit"
+			aria-label="Enviar mensaje"
+			class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-md bg-primary text-primary-foreground transition-colors hover:bg-primary-hover"
+		>
+			<svg lucideSend [size]="15"></svg>
+		</button>
+	</form>
+</aside>
