@@ -1,0 +1,260 @@
+<div class="flex min-h-screen flex-col bg-background md:bg-background-subtle">
+	<!-- Top Header -->
+	<header class="flex h-16 items-center justify-between px-5 md:px-8">
+		<div class="flex items-center gap-2.5">
+			<div class="flex h-7 w-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
+				<svg lucideVideo [size]="16"></svg>
+			</div>
+			<span class="text-base font-semibold tracking-tight text-foreground">MeetFlow</span>
+		</div>
+
+		<!-- User Avatar (Shown for authenticated or host states) -->
+		@if (lobbyState() === 'authenticated' || lobbyState() === 'host') {
+			<div
+				class="flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold text-primary-foreground"
+				[class.bg-avatar-emerald]="lobbyState() === 'authenticated'"
+				[class.bg-avatar-blue]="lobbyState() === 'host'"
+			>
+				{{ lobbyState() === 'host' ? 'AG' : userInitials() }}
+			</div>
+		}
+	</header>
+
+	<!-- Main Content -->
+	<main class="flex flex-1 items-start justify-center px-5 pt-2 pb-10 md:items-center md:px-8 md:py-8">
+		<div class="grid w-full max-w-4xl grid-cols-1 items-center gap-6 md:grid-cols-12 md:gap-10">
+			<!-- Left Column: Camera Preview & Device Controls -->
+			<div class="md:col-span-7">
+				<!-- Video Preview Box -->
+				<div
+					class="relative flex aspect-video w-full flex-col items-center justify-center overflow-hidden rounded-lg bg-room-surface"
+				>
+					@if (!isCameraOn()) {
+						<div class="flex flex-col items-center gap-2.5">
+							<div
+								class="flex h-16 w-16 items-center justify-center rounded-full text-lg font-semibold text-primary-foreground"
+								[class.bg-avatar-emerald]="lobbyState() === 'authenticated'"
+								[class.bg-avatar-blue]="lobbyState() !== 'authenticated'"
+							>
+								{{ lobbyState() === 'host' ? 'AG' : userInitials() }}
+							</div>
+							<span class="text-xs text-room-muted-foreground">Tu cámara está apagada</span>
+						</div>
+					}
+
+					<!-- Bottom Media Toggle Controls -->
+					<div class="absolute bottom-3.5 flex items-center gap-2">
+						<button
+							type="button"
+							(click)="toggleMic()"
+							aria-label="Alternar micrófono"
+							class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-md transition-colors"
+							[class.bg-room-surface-raised]="isMicOn()"
+							[class.text-room-foreground]="isMicOn()"
+							[class.hover:bg-room-background]="isMicOn()"
+							[class.bg-destructive]="!isMicOn()"
+							[class.text-primary-foreground]="!isMicOn()"
+						>
+							@if (isMicOn()) {
+								<svg lucideMic [size]="16"></svg>
+							} @else {
+								<svg lucideMicOff [size]="16"></svg>
+							}
+						</button>
+
+						<button
+							type="button"
+							(click)="toggleCamera()"
+							aria-label="Alternar cámara"
+							class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-md transition-colors"
+							[class.bg-room-surface-raised]="isCameraOn()"
+							[class.text-room-foreground]="isCameraOn()"
+							[class.hover:bg-room-background]="isCameraOn()"
+							[class.bg-destructive]="!isCameraOn()"
+							[class.text-primary-foreground]="!isCameraOn()"
+						>
+							@if (isCameraOn()) {
+								<svg lucideVideo [size]="16"></svg>
+							} @else {
+								<svg lucideVideoOff [size]="16"></svg>
+							}
+						</button>
+					</div>
+				</div>
+
+				<!-- Mobile Switch Camera Action -->
+				<div class="mt-3 flex justify-center md:hidden">
+					<button
+						type="button"
+						(click)="switchCamera()"
+						class="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-foreground hover:text-primary"
+					>
+						<svg lucideSwitchCamera [size]="15"></svg>
+						<span>Cambiar cámara</span>
+					</button>
+				</div>
+
+				<!-- Desktop Mic & Camera Selectors -->
+				<div class="mt-3.5 hidden grid-cols-2 gap-3 md:grid">
+					<div>
+						<label for="micSelect" class="mb-1 block text-xs font-medium text-foreground"> Micrófono </label>
+						<select
+							id="micSelect"
+							name="micSelect"
+							[ngModel]="selectedMic()"
+							(ngModelChange)="selectedMic.set($event)"
+							class="h-9 w-full rounded-md border border-input bg-background px-3 text-xs text-foreground focus:border-primary focus:ring-2 focus:ring-ring focus:outline-none"
+						>
+							<option value="Micrófono predeterminado">Micrófono predeterminado</option>
+							<option value="Micrófono externo">Micrófono externo</option>
+						</select>
+					</div>
+
+					<div>
+						<label for="cameraSelect" class="mb-1 block text-xs font-medium text-foreground"> Cámara </label>
+						<select
+							id="cameraSelect"
+							name="cameraSelect"
+							[ngModel]="selectedCamera()"
+							(ngModelChange)="selectedCamera.set($event)"
+							class="h-9 w-full rounded-md border border-input bg-background px-3 text-xs text-foreground focus:border-primary focus:ring-2 focus:ring-ring focus:outline-none"
+						>
+							<option value="Cámara integrada">Cámara integrada</option>
+							<option value="Cámara frontal">Cámara frontal</option>
+						</select>
+					</div>
+				</div>
+			</div>
+
+			<!-- Right Column: State-Specific Action Panel -->
+			<div class="md:col-span-5">
+				@switch (lobbyState()) {
+					@case ('guest') {
+						<h1 class="text-lg font-semibold text-foreground">¿Listo para unirte?</h1>
+						<p class="mt-0.5 text-xs text-muted-foreground">{{ meetingTitle() }}</p>
+
+						<form (ngSubmit)="requestJoin()" class="mt-5 space-y-4">
+							<div>
+								<label for="guestName" class="mb-1.5 block text-xs font-medium text-foreground"> Tu nombre </label>
+								<input
+									id="guestName"
+									type="text"
+									name="guestName"
+									[ngModel]="guestName()"
+									(ngModelChange)="guestName.set($event)"
+									placeholder="Cómo te verán los participantes"
+									required
+									class="h-9 w-full rounded-md border border-input bg-background px-3 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-ring focus:outline-none"
+								/>
+							</div>
+
+							<button
+								type="submit"
+								class="h-9 w-full cursor-pointer rounded-md bg-primary px-4 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
+							>
+								Solicitar ingreso
+							</button>
+						</form>
+
+						<p class="mt-4 text-xs text-muted-foreground">
+							¿Tenés cuenta?
+							<a routerLink="/login" class="font-medium text-primary hover:text-primary-hover hover:underline">
+								Iniciar sesión
+							</a>
+						</p>
+					}
+
+					@case ('authenticated') {
+						<h1 class="text-lg font-semibold text-foreground">¿Listo para unirte?</h1>
+						<p class="mt-0.5 text-xs text-muted-foreground">{{ meetingTitle() }}</p>
+
+						<div class="mt-5 flex items-center gap-2.5">
+							<div
+								class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-avatar-emerald text-[11px] font-semibold text-primary-foreground"
+							>
+								{{ userInitials() }}
+							</div>
+							<p class="text-xs text-muted-foreground">
+								Entrás como <span class="font-medium text-foreground">{{ userName() }}</span>
+							</p>
+						</div>
+
+						<button
+							type="button"
+							(click)="requestJoin()"
+							class="mt-5 h-9 w-full cursor-pointer rounded-md bg-primary px-4 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
+						>
+							Solicitar ingreso
+						</button>
+					}
+
+					@case ('host') {
+						<h1 class="text-lg font-semibold text-foreground">{{ meetingTitle() }}</h1>
+						<p class="mt-0.5 text-xs text-muted-foreground">Sos el anfitrión de esta reunión.</p>
+
+						<div class="mt-5">
+							<label for="hostInviteLink" class="mb-1.5 block text-xs font-medium text-foreground">
+								Enlace para invitar
+							</label>
+							<div class="flex items-center gap-2">
+								<input
+									id="hostInviteLink"
+									type="text"
+									[value]="inviteLink()"
+									readonly
+									class="h-9 flex-1 truncate rounded-md border border-input bg-background-subtle px-3 text-xs text-foreground focus:outline-none"
+								/>
+								<button
+									type="button"
+									(click)="copyInviteLink()"
+									class="flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-border bg-background px-3 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+								>
+									@if (linkCopied()) {
+										<svg lucideCheck [size]="14" class="text-success"></svg>
+										<span>Copiado</span>
+									} @else {
+										<svg lucideCopy [size]="14"></svg>
+										<span>Copiar</span>
+									}
+								</button>
+							</div>
+						</div>
+
+						<button
+							type="button"
+							(click)="startMeetingAsHost()"
+							class="mt-5 h-9 w-full cursor-pointer rounded-md bg-primary px-4 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
+						>
+							Iniciar reunión
+						</button>
+					}
+
+					@case ('waiting') {
+						<div class="space-y-3">
+							<svg lucideLoaderCircle [size]="20" class="animate-spin text-primary"></svg>
+							<div>
+								<h1 class="text-lg font-semibold text-foreground">Esperando que el anfitrión te deje entrar</h1>
+								<p class="mt-1 text-xs leading-relaxed text-muted-foreground">
+									Vas a entrar automáticamente cuando apruebe tu solicitud.
+								</p>
+							</div>
+						</div>
+					}
+
+					@case ('rejected') {
+						<h1 class="text-lg font-semibold text-foreground">No se aprobó tu ingreso</h1>
+						<p class="mt-1 text-xs leading-relaxed text-muted-foreground">
+							El anfitrión rechazó tu solicitud para unirte a esta reunión.
+						</p>
+					}
+
+					@case ('not-started') {
+						<h1 class="text-lg font-semibold text-foreground">La reunión todavía no empezó</h1>
+						<p class="mt-1 text-xs text-muted-foreground">{{ meetingTitle() }} · {{ scheduledDateTime() }}</p>
+						<p class="mt-0.5 text-xs text-muted-foreground">Podés pedir ingreso cuando el anfitrión la inicie.</p>
+					}
+				}
+			</div>
+		</div>
+	</main>
+</div>
