@@ -3,14 +3,14 @@
 	tabindex="-1"
 	(click)="onBackdropClick($event)"
 	(keydown.escape)="closeModal.emit()"
-	class="fixed inset-0 z-50 flex items-center justify-center bg-overlay/50 px-4"
+	class="fixed inset-0 z-50 flex items-center justify-center bg-background sm:bg-overlay/50 sm:px-4"
 >
-	<!-- Modal Dialog -->
+	<!-- Modal Dialog (Full screen on mobile, centered card on desktop) -->
 	<div
 		role="dialog"
 		aria-modal="true"
 		aria-labelledby="edit-meeting-title"
-		class="w-full max-w-[420px] rounded-lg border border-border bg-background p-6 shadow-[var(--shadow-dialog)]"
+		class="flex h-full w-full flex-col overflow-y-auto bg-background p-5 sm:h-auto sm:max-w-[420px] sm:rounded-lg sm:border sm:border-border sm:p-6 sm:shadow-[var(--shadow-dialog)]"
 	>
 		<!-- Header -->
 		<div class="flex items-center justify-between">
@@ -26,7 +26,7 @@
 		</div>
 
 		<!-- Form -->
-		<form (ngSubmit)="submitForm()" class="mt-4 space-y-4">
+		<form (ngSubmit)="submitForm()" class="mt-5 flex flex-1 flex-col space-y-4 sm:mt-4">
 			<!-- Meeting Title -->
 			<div>
 				<label for="editMeetingTitle" class="mb-1.5 block text-xs font-medium text-foreground">
@@ -53,8 +53,8 @@
 				}
 			</div>
 
-			<!-- Date & Time -->
-			<div class="grid grid-cols-2 gap-3">
+			<!-- Date & Time (Stacked on mobile, 2 cols on desktop) -->
+			<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
 				<div>
 					<label for="editMeetingDate" class="mb-1.5 block text-xs font-medium text-foreground"> Fecha </label>
 					<input
@@ -80,18 +80,20 @@
 				</div>
 			</div>
 
-			<!-- Footer Actions -->
-			<div class="flex items-center justify-end gap-2 pt-2">
+			<!-- Footer Actions (Pinned to bottom on mobile, inline right on desktop) -->
+			<div
+				class="mt-auto grid grid-cols-2 gap-2.5 pt-6 sm:mt-0 sm:flex sm:items-center sm:justify-end sm:gap-2 sm:pt-2"
+			>
 				<button
 					type="button"
 					(click)="closeModal.emit()"
-					class="h-8 cursor-pointer rounded-md border border-border bg-background px-3.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+					class="h-9 w-full cursor-pointer rounded-md border border-border bg-background px-3.5 text-xs font-medium text-foreground transition-colors hover:bg-muted sm:h-8 sm:w-auto"
 				>
 					Cancelar
 				</button>
 				<button
 					type="submit"
-					class="h-8 cursor-pointer rounded-md bg-primary px-4 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
+					class="h-9 w-full cursor-pointer rounded-md bg-primary px-4 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary-hover sm:h-8 sm:w-auto"
 				>
 					Guardar cambios
 				</button>

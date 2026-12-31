@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { LucideCalendar, LucideCheck, LucideLink, LucidePencil } from '@lucide/angular';
+import { LucideCalendar, LucideCheck, LucideLink, LucidePencil, LucidePlus } from '@lucide/angular';
 
 import { Sidebar } from '../../shared/sidebar/sidebar';
 import { type EditableMeetingData, EditMeetingModal } from '../edit-meeting-modal/edit-meeting-modal';
@@ -28,7 +28,8 @@ const MONTHS_SHORT = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 's
 		LucideCalendar,
 		LucidePencil,
 		LucideLink,
-		LucideCheck
+		LucideCheck,
+		LucidePlus
 	],
 	templateUrl: './meeting-list.html',
 	styleUrl: './meeting-list.css'
