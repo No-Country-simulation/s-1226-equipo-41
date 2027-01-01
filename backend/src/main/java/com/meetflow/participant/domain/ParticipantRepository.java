@@ -20,6 +20,9 @@ public interface ParticipantRepository {
 	/** Requests waiting for the host, oldest first. */
 	List<Participant> findRequested(UUID meetingId);
 
+	/** Everyone who entered the room, in order of arrival, and then everyone who was rejected. */
+	List<Participant> findAttendance(UUID meetingId);
+
 	/** Participants connected or reconnecting, locked until the transaction ends. */
 	List<Participant> findInRoom(UUID meetingId);
 
