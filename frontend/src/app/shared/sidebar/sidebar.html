@@ -1,0 +1,115 @@
+<!-- Mobile Top Header (Hidden on md and up) -->
+<header class="flex h-14 items-center justify-between border-b border-border bg-background px-4 md:hidden">
+	<div class="flex items-center gap-2.5">
+		<div class="flex h-7 w-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
+			<svg lucideVideo [size]="16"></svg>
+		</div>
+		<span class="text-base font-semibold tracking-tight text-foreground">MeetFlow</span>
+	</div>
+
+	<button
+		type="button"
+		(click)="logout()"
+		aria-label="Perfil de usuario"
+		class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-avatar-blue text-xs font-semibold text-primary-foreground"
+	>
+		AG
+	</button>
+</header>
+
+<!-- Desktop Left Sidebar (Hidden on mobile) -->
+<aside class="hidden h-screen w-60 shrink-0 flex-col border-r border-border bg-background-subtle md:flex">
+	<!-- Top Section -->
+	<div class="p-4">
+		<!-- Logo -->
+		<div class="flex items-center gap-2.5 px-1">
+			<div class="flex h-7 w-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
+				<svg lucideVideo [size]="16"></svg>
+			</div>
+			<span class="text-base font-semibold tracking-tight text-foreground">MeetFlow</span>
+		</div>
+
+		<!-- Primary CTA -->
+		<button
+			type="button"
+			(click)="openNewMeeting()"
+			class="mt-4 flex h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
+		>
+			<svg lucidePlus [size]="15"></svg>
+			<span>Nueva reunión</span>
+		</button>
+
+		<!-- Navigation Links -->
+		<nav class="mt-4 space-y-1">
+			<a
+				routerLink="/meetings"
+				routerLinkActive="bg-muted font-medium text-foreground"
+				[routerLinkActiveOptions]="{ exact: true }"
+				class="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-xs text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+			>
+				<svg lucideCalendar [size]="15"></svg>
+				<span>Inicio</span>
+			</a>
+
+			<a
+				routerLink="/meetings/history"
+				routerLinkActive="bg-muted font-medium text-foreground"
+				class="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-xs text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+			>
+				<svg lucideHistory [size]="15"></svg>
+				<span>Historial</span>
+			</a>
+		</nav>
+	</div>
+
+	<!-- User Profile Footer -->
+	<div class="mt-auto border-t border-border p-3">
+		<div class="flex items-center justify-between gap-2">
+			<div class="flex min-w-0 items-center gap-2.5">
+				<div
+					class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-avatar-blue text-xs font-semibold text-primary-foreground"
+				>
+					AG
+				</div>
+				<div class="min-w-0">
+					<p class="truncate text-xs font-medium text-foreground">Ana García</p>
+					<p class="truncate text-[11px] text-muted-foreground">ana&#64;empresa.com</p>
+				</div>
+			</div>
+
+			<button
+				type="button"
+				(click)="logout()"
+				aria-label="Cerrar sesión"
+				class="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+			>
+				<svg lucideLogOut [size]="15"></svg>
+			</button>
+		</div>
+	</div>
+</aside>
+
+<!-- Mobile Bottom Tab Bar (Hidden on md and up) -->
+<nav
+	aria-label="Navegación móvil"
+	class="fixed inset-x-0 bottom-0 z-30 grid h-14 grid-cols-2 border-t border-border bg-background md:hidden"
+>
+	<a
+		routerLink="/meetings"
+		routerLinkActive="text-primary font-medium"
+		[routerLinkActiveOptions]="{ exact: true }"
+		class="flex flex-col items-center justify-center gap-1 text-[11px] text-muted-foreground transition-colors hover:text-foreground"
+	>
+		<svg lucideCalendar [size]="17"></svg>
+		<span>Inicio</span>
+	</a>
+
+	<a
+		routerLink="/meetings/history"
+		routerLinkActive="text-primary font-medium"
+		class="flex flex-col items-center justify-center gap-1 text-[11px] text-muted-foreground transition-colors hover:text-foreground"
+	>
+		<svg lucideHistory [size]="17"></svg>
+		<span>Historial</span>
+	</a>
+</nav>
