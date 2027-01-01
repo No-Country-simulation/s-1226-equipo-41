@@ -157,6 +157,15 @@ public class Participant {
 		return userId == null;
 	}
 
+	public boolean isAccount(UUID userId) {
+		return userId.equals(this.userId);
+	}
+
+	/** Whether the participant ever connected, even if only for a moment. */
+	public boolean wasInRoom() {
+		return joinedAt != null;
+	}
+
 	private void requireRequested(String action) {
 		if (status != ParticipantStatus.REQUESTED) {
 			throw new InvalidParticipantStateException(status, action);

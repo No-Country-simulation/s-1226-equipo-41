@@ -37,6 +37,14 @@ interface JpaParticipantRepository extends Repository<Participant, UUID>, Partic
 	List<Participant> findRequested(UUID meetingId);
 
 	@Override
+	@Query("""
+			select p from Participant p
+			where p.meetingId = :meetingId
+			and (p.joinedAt is not null or p.status = ParticipantStatus.REJECTED)
+			order by p.joinedAt nulls last, p.requestedAt""")
+	List<Participant> findAttendance(UUID meetingId);
+
+	@Override
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	@Query("""
 			select p from Participant p
