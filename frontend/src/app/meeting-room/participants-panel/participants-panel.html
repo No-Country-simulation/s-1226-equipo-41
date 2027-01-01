@@ -1,0 +1,107 @@
+<aside
+	class="fixed inset-0 z-40 flex flex-col bg-room-surface text-room-foreground md:static md:h-full md:w-80 md:shrink-0 md:rounded-lg md:border md:border-room-surface-raised"
+>
+	<!-- Header -->
+	<div class="flex items-center justify-between px-4 py-3.5">
+		<h2 class="text-sm font-semibold text-room-foreground">Participantes ({{ participants().length }})</h2>
+		<button
+			type="button"
+			(click)="closePanel.emit()"
+			aria-label="Cerrar participantes"
+			class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-room-muted-foreground transition-colors hover:bg-room-surface-raised hover:text-room-foreground"
+		>
+			<svg lucideX [size]="16"></svg>
+		</button>
+	</div>
+
+	<!-- Body -->
+	<div class="flex-1 space-y-5 overflow-y-auto px-4 py-2">
+		<!-- Join Requests (Host Only) -->
+		@if (isHost() && joinRequests().length > 0) {
+			<div>
+				<h3 class="text-[11px] font-medium text-room-muted-foreground">
+					Solicitudes de ingreso ({{ joinRequests().length }})
+				</h3>
+
+				<div class="mt-2.5 space-y-3">
+					@for (req of joinRequests(); track req.id) {
+						<div class="flex items-center justify-between gap-2">
+							<div class="flex min-w-0 items-center gap-2.5">
+								<div
+									class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold"
+									[class.bg-avatar-rose]="!req.isGuest"
+									[class.text-primary-foreground]="!req.isGuest"
+									[class.bg-room-foreground]="req.isGuest"
+									[class.text-room-background]="req.isGuest"
+								>
+									{{ req.initials }}
+								</div>
+								<div class="min-w-0">
+									<p class="truncate text-xs font-medium text-room-foreground">{{ req.name }}</p>
+									@if (req.isGuest) {
+										<p class="text-[11px] text-room-muted-foreground">Invitado</p>
+									}
+								</div>
+							</div>
+
+							<div class="flex shrink-0 items-center gap-1.5">
+								<button
+									type="button"
+									(click)="rejectRequest.emit(req.id)"
+									class="h-7 cursor-pointer rounded-md border border-room-surface-raised bg-transparent px-2.5 text-[11px] font-medium text-room-foreground transition-colors hover:bg-room-surface-raised"
+								>
+									Rechazar
+								</button>
+								<button
+									type="button"
+									(click)="approveRequest.emit(req.id)"
+									class="h-7 cursor-pointer rounded-md bg-primary px-2.5 text-[11px] font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
+								>
+									Aprobar
+								</button>
+							</div>
+						</div>
+					}
+				</div>
+			</div>
+		}
+
+		<!-- Active Participants -->
+		<div>
+			<h3 class="text-[11px] font-medium text-room-muted-foreground">En la reunión ({{ participants().length }})</h3>
+
+			<div class="mt-2.5 space-y-3">
+				@for (person of participants(); track person.id) {
+					<div class="flex items-center justify-between gap-2">
+						<div class="flex min-w-0 items-center gap-2.5">
+							<div
+								class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold text-primary-foreground"
+								[class]="person.avatarColorClass"
+							>
+								{{ person.initials }}
+							</div>
+							<div class="min-w-0">
+								<p class="truncate text-xs font-medium text-room-foreground">
+									{{ person.name }}{{ person.isSelf ? ' (vos)' : '' }}
+								</p>
+								@if (person.roleLabel) {
+									<p class="text-[11px] text-room-muted-foreground">{{ person.roleLabel }}</p>
+								}
+							</div>
+						</div>
+
+						<!-- Status Icons -->
+						<div class="flex shrink-0 items-center gap-2 text-room-muted-foreground">
+							@if (person.isMuted) {
+								<svg lucideMicOff [size]="14"></svg>
+							}
+							@if (person.isCameraOff) {
+								<svg lucideVideoOff [size]="14"></svg>
+							}
+						</div>
+					</div>
+				}
+			</div>
+		</div>
+	</div>
+</aside>

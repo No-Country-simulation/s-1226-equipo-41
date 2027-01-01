@@ -1,0 +1,254 @@
+<div class="flex h-screen flex-col bg-room-background text-room-foreground select-none">
+	<!-- Mobile Top Status Header -->
+	<header class="flex items-center gap-2 px-4 pt-3.5 pb-1 md:hidden">
+		<span class="text-xs font-medium text-room-foreground">{{ meetingTitle() }}</span>
+		@if (isReconnecting()) {
+			<span class="flex items-center gap-1.5 text-[11px] text-warning">
+				<span class="h-1.5 w-1.5 rounded-full bg-warning"></span>
+				<span>Reconectando...</span>
+			</span>
+		} @else {
+			<span class="flex items-center gap-1.5 text-[11px] text-success">
+				<span class="h-1.5 w-1.5 rounded-full bg-success"></span>
+				<span>Conectado</span>
+			</span>
+		}
+	</header>
+
+	<!-- Reconnecting Warning Banner -->
+	@if (isReconnecting()) {
+		<div class="px-3 pt-3 md:px-4">
+			<div
+				class="flex h-9 items-center justify-center gap-2 rounded-md bg-warning px-4 text-xs font-medium text-primary-foreground"
+			>
+				<svg lucideLoaderCircle [size]="15" class="animate-spin"></svg>
+				<span>Se perdió la conexión. Estamos intentando reconectarte...</span>
+			</div>
+		</div>
+	}
+
+	<!-- Main Stage + Optional Side Panel -->
+	<main class="flex min-h-0 flex-1 gap-3 p-3 md:p-4">
+		@if (isScreenSharing()) {
+			<!-- Screen Share Layout: Shared Screen Left + Participant Strip Right -->
+			<div class="flex min-h-0 flex-1 flex-col gap-3 md:flex-row">
+				<section class="relative flex flex-1 items-center justify-center rounded-lg bg-room-surface p-6">
+					<!-- Mock Presentation Slide -->
+					<div class="h-full max-h-[420px] w-full max-w-2xl rounded-md bg-background p-8 shadow-sm">
+						<div class="h-4 w-48 rounded-xs bg-room-surface-raised"></div>
+						<div class="mt-6 space-y-3">
+							<div class="h-2.5 w-full rounded-xs bg-muted"></div>
+							<div class="h-2.5 w-11/12 rounded-xs bg-muted"></div>
+							<div class="h-2.5 w-4/5 rounded-xs bg-muted"></div>
+						</div>
+					</div>
+
+					<span
+						class="absolute bottom-3 left-3 rounded-sm bg-room-background/80 px-2 py-1 text-[11px] font-medium text-room-foreground"
+					>
+						Pantalla de Ana
+					</span>
+				</section>
+
+				<!-- Vertical Participant Strip -->
+				<div class="grid grid-cols-4 gap-2 md:w-52 md:grid-cols-1 md:grid-rows-4">
+					@for (person of participants(); track person.id) {
+						<div class="relative flex items-center justify-center overflow-hidden rounded-lg bg-room-surface">
+							@if (person.isCameraOff) {
+								<div
+									class="flex h-11 w-11 items-center justify-center rounded-full text-sm font-semibold text-primary-foreground"
+									[class]="person.avatarColorClass"
+								>
+									{{ person.initials }}
+								</div>
+							}
+
+							<div
+								class="absolute bottom-2 left-2 flex items-center gap-1.5 rounded-sm bg-room-background/80 px-2 py-0.5 text-[11px] text-room-foreground"
+							>
+								@if (person.isMuted) {
+									<svg lucideMicOff [size]="12" class="text-destructive"></svg>
+								}
+								<span class="truncate"
+									>{{ person.name }}{{ person.roleLabel === 'Anfitrión' ? ' (Anfitrión)' : '' }}</span
+								>
+							</div>
+						</div>
+					}
+				</div>
+			</div>
+		} @else {
+			<!-- Standard 2x2 Video Grid -->
+			<section class="grid min-h-0 flex-1 grid-cols-2 grid-rows-2 gap-2.5 md:gap-3">
+				@for (person of participants(); track person.id) {
+					<div class="relative flex items-center justify-center overflow-hidden rounded-lg bg-room-surface">
+						@if (person.isReconnecting) {
+							<div class="flex flex-col items-center gap-2 text-room-muted-foreground">
+								<svg lucideLoaderCircle [size]="20" class="animate-spin"></svg>
+								<span class="text-xs">Reconectando...</span>
+							</div>
+						} @else if (person.isCameraOff) {
+							<div
+								class="flex h-16 w-16 items-center justify-center rounded-full text-lg font-semibold text-primary-foreground"
+								[class]="person.avatarColorClass"
+							>
+								{{ person.initials }}
+							</div>
+						}
+
+						<!-- Name Tag Badge -->
+						<div
+							class="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-sm bg-room-background/80 px-2 py-1 text-[11px] font-medium text-room-foreground"
+						>
+							@if (person.isMuted) {
+								<svg lucideMicOff [size]="12" class="text-destructive"></svg>
+							}
+							<span> {{ person.name }}{{ person.roleLabel === 'Anfitrión' ? ' (Anfitrión)' : '' }} </span>
+						</div>
+					</div>
+				}
+			</section>
+		}
+
+		<!-- Side Panel: Chat or Participants -->
+		@if (activeSidePanel() === 'chat') {
+			<mf-chat-panel
+				[messages]="messages()"
+				(closePanel)="closeSidePanel()"
+				(sendMessage)="handleSendMessage($event)"
+			/>
+		} @else if (activeSidePanel() === 'participants') {
+			<mf-participants-panel
+				[isHost]="isHost()"
+				[participants]="participants()"
+				[joinRequests]="joinRequests()"
+				(closePanel)="closeSidePanel()"
+				(approveRequest)="handleApproveRequest($event)"
+				(rejectRequest)="handleRejectRequest($event)"
+			/>
+		}
+	</main>
+
+	<!-- Bottom Control Bar -->
+	<footer class="flex items-center justify-center px-4 pt-1 pb-4 md:justify-between md:px-5 md:py-3">
+		<!-- Left Meeting Status (Desktop) -->
+		<div class="hidden items-center gap-2 md:flex">
+			<span class="text-xs font-medium text-room-foreground">{{ meetingTitle() }}</span>
+			@if (isReconnecting()) {
+				<span class="flex items-center gap-1.5 text-xs text-warning">
+					<span class="h-1.5 w-1.5 rounded-full bg-warning"></span>
+					<span>Reconectando...</span>
+				</span>
+			} @else {
+				<span class="flex items-center gap-1.5 text-xs text-success">
+					<span class="h-1.5 w-1.5 rounded-full bg-success"></span>
+					<span>Conectado</span>
+				</span>
+			}
+		</div>
+
+		<!-- Center Media & Panel Controls -->
+		<div class="flex items-center gap-2">
+			<button
+				type="button"
+				(click)="toggleMic()"
+				aria-label="Alternar micrófono"
+				class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-md transition-colors"
+				[class.bg-room-surface-raised]="isMicOn()"
+				[class.text-room-foreground]="isMicOn()"
+				[class.hover:bg-room-surface]="isMicOn()"
+				[class.bg-destructive]="!isMicOn()"
+				[class.text-primary-foreground]="!isMicOn()"
+			>
+				@if (isMicOn()) {
+					<svg lucideMic [size]="17"></svg>
+				} @else {
+					<svg lucideMicOff [size]="17"></svg>
+				}
+			</button>
+
+			<button
+				type="button"
+				(click)="toggleCamera()"
+				aria-label="Alternar cámara"
+				class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-md transition-colors"
+				[class.bg-room-surface-raised]="isCameraOn()"
+				[class.text-room-foreground]="isCameraOn()"
+				[class.hover:bg-room-surface]="isCameraOn()"
+				[class.bg-destructive]="!isCameraOn()"
+				[class.text-primary-foreground]="!isCameraOn()"
+			>
+				@if (isCameraOn()) {
+					<svg lucideVideo [size]="17"></svg>
+				} @else {
+					<svg lucideVideoOff [size]="17"></svg>
+				}
+			</button>
+
+			<!-- Share Screen (Desktop) -->
+			<button
+				type="button"
+				(click)="toggleScreenShare()"
+				aria-label="Compartir pantalla"
+				class="hidden h-10 w-10 cursor-pointer items-center justify-center rounded-md transition-colors md:flex"
+				[class.bg-primary]="isScreenSharing()"
+				[class.text-primary-foreground]="isScreenSharing()"
+				[class.bg-room-surface-raised]="!isScreenSharing()"
+				[class.text-room-foreground]="!isScreenSharing()"
+				[class.hover:bg-room-surface]="!isScreenSharing()"
+			>
+				<svg lucideMonitorUp [size]="17"></svg>
+			</button>
+
+			<!-- Chat Button -->
+			<button
+				type="button"
+				(click)="toggleSidePanel('chat')"
+				aria-label="Abrir chat"
+				class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-md transition-colors"
+				[class.bg-primary]="activeSidePanel() === 'chat'"
+				[class.text-primary-foreground]="activeSidePanel() === 'chat'"
+				[class.bg-room-surface-raised]="activeSidePanel() !== 'chat'"
+				[class.text-room-foreground]="activeSidePanel() !== 'chat'"
+				[class.hover:bg-room-surface]="activeSidePanel() !== 'chat'"
+			>
+				<svg lucideMessageSquare [size]="17"></svg>
+			</button>
+
+			<!-- Participants Button -->
+			<button
+				type="button"
+				(click)="toggleSidePanel('participants')"
+				aria-label="Abrir participantes"
+				class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-md transition-colors"
+				[class.bg-primary]="activeSidePanel() === 'participants'"
+				[class.text-primary-foreground]="activeSidePanel() === 'participants'"
+				[class.bg-room-surface-raised]="activeSidePanel() !== 'participants'"
+				[class.text-room-foreground]="activeSidePanel() !== 'participants'"
+				[class.hover:bg-room-surface]="activeSidePanel() !== 'participants'"
+			>
+				<svg lucideUsers [size]="17"></svg>
+			</button>
+
+			<!-- Mobile End/Leave Button -->
+			<button
+				type="button"
+				(click)="leaveOrEndMeeting()"
+				aria-label="Salir de la reunión"
+				class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-md bg-destructive text-primary-foreground transition-colors hover:opacity-90 md:hidden"
+			>
+				<svg lucidePhoneOff [size]="17"></svg>
+			</button>
+		</div>
+
+		<!-- Desktop End/Leave Button -->
+		<button
+			type="button"
+			(click)="leaveOrEndMeeting()"
+			class="hidden h-9 cursor-pointer items-center gap-2 rounded-md bg-destructive px-3.5 text-xs font-medium text-primary-foreground transition-colors hover:opacity-90 md:flex"
+		>
+			<svg lucidePhoneOff [size]="15"></svg>
+			<span>{{ isHost() ? 'Finalizar reunión' : 'Salir' }}</span>
+		</button>
+	</footer>
+</div>
